@@ -604,7 +604,7 @@ function mkCar(i,x,z,yaw,ty){const T=CT[ty],geo=carGeo[ty],g=new THREE.Group(),b
   for(const[gg,m]of[[wheelG,tireM],[rimG,rimM],[hubG,darkM]]){const o=new THREE.Mesh(gg,m);o.rotation.x=Math.PI/2;o.castShadow=true;spin.add(o)}wr.push(spin);if(sx>0)fw.push(piv)}
  g.rotation.order='YXZ';scene.add(g);return{g,x,z,yaw,v:0,i,x0:x,z0:z,y0:yaw,wr,fw,tl,L,spin:0,steer:0,br:0,ty,paint,hp:CPAR[ty].hp,fu:CPAR[ty].fu,vx:0,vz:0,p:0,pv:0,r:0,rv:0,sy:0,sv:0,hPrev:0,wreck:0,sm:0}}
 function placeCar(c,dt){if(c.heli){placeHeli(c,dt);return}const f=c.L*.4,sn=Math.sin(c.yaw),cs=Math.cos(c.yaw),h0=Hs(c.x,c.z),hf=Hs(c.x-sn*f,c.z-cs*f),hb=Hs(c.x+sn*f,c.z+cs*f),hl2=Hs(c.x-cs*.9,c.z+sn*.9),hr=Hs(c.x+cs*.9,c.z-sn*.9);
- c.g.position.set(c.x,Math.max(h0,(hf+hb)/2)+.02+(c.sy||0),c.z);c.g.rotation.set(Math.atan2(hf-hb,2*f)+(c.p||0),c.yaw,-Math.atan2(hr-hl2,1.8)+(c.r||0));c.spin+=c.v*(dt||0)/.36;for(const w of c.wr)w.rotation.z=-c.spin;for(const p of c.fw)p.rotation.y=-c.steer*.5;if(c.bk)c.g.rotation.z+=c.steer*Math.min(1,Math.abs(c.v)/10)*.55*Math.sign(c.v||1);c.tl.emissiveIntensity=c.br?1.6:.3}
+ c.g.position.set(c.x,Math.max(h0,(hf+hb)/2)+.02+(c.sy||0),c.z);c.g.rotation.set(Math.atan2(hf-hb,2*f)+(c.p||0),c.yaw,-Math.atan2(hr-hl2,1.8)+(c.r||0));c.spin+=c.v*(dt||0)/.36;for(const w of c.wr){if(c.bk)w.rotation.x=-c.spin;else w.rotation.z=-c.spin}for(const p of c.fw)p.rotation.y=-c.steer*.5;if(c.bk)c.g.rotation.z-=c.steer*Math.min(1,Math.abs(c.v)/10)*.55*Math.sign(c.v||1);c.tl.emissiveIntensity=c.br?1.6:.3}
 /* ---------- armas ---------- */
 const T_gm=ctex(128,128,(x,w,h)=>{x.fillStyle='#b8bcc4';x.fillRect(0,0,w,h);for(let i=0;i<500;i++){x.fillStyle='rgba(0,0,0,'+rr(.04,.22)+')';x.fillRect(R()*w,0,rr(.5,1.5),h)}spk(x,w,h,900,.12,'rgba(255,255,255,.1)')},1,1,true,1.5);
 const T_gp=ctex(128,128,(x,w,h)=>{x.fillStyle='#7a7c80';x.fillRect(0,0,w,h);for(let i=0;i<5000;i++){x.fillStyle='rgba(0,0,0,'+rr(.1,.45)+')';x.fillRect(R()*w,R()*h,1.5,1.5)}},1,1,true,2);
@@ -1078,7 +1078,8 @@ function animRig0(r,dt,o){o=o||{};
  const ad=clamp(o.aim||0,0,1),sp=clamp(o.spr||0,0,1);r.pose.ad+=(ad-r.pose.ad)*Math.min(1,dt*10);r.pose.sp+=(sp-r.pose.sp)*Math.min(1,dt*8);const pa=r.pose.ad,ps=r.pose.sp*(1-pa);
   const back=fd<-.25,side=r.sp>.04&&Math.abs(sd)>Math.abs(fd)+.15;if(r.sp>.04)r.ph+=dt*(2.2+r.sp*4.6)*(back?-1:1);
  const A=(.12+.55*s)*(1-pr*.8)*(1-cr*.4*(1-pr))*(side?.65:1)*(1-.3*pa),pl=r.ph,pq=r.ph+Math.PI,ag=air?.5:0,kg=air?.9:0,sl=clamp(o.slope||0,-.6,.6);
- if(o.sit){r.legL.rotation.set(1.35,0,.12);r.legR.rotation.set(1.35,0,-.12);r.kneeL.rotation.x=-1.4;r.kneeR.rotation.x=-1.4;r.hips.position.y=.62;r.hips.rotation.x=0}
+ if(o.sit===2){r.legL.rotation.set(1.0,0,.2);r.legR.rotation.set(1.0,0,-.2);r.kneeL.rotation.x=-1.5;r.kneeR.rotation.x=-1.5;r.hips.position.y=.62;r.hips.rotation.x=0}
+ else if(o.sit){r.legL.rotation.set(1.35,0,.12);r.legR.rotation.set(1.35,0,-.12);r.kneeL.rotation.x=-1.4;r.kneeR.rotation.x=-1.4;r.hips.position.y=.62;r.hips.rotation.x=0}
  else{
   const lf=1-pr*.93,cF=cr*lf,cs=Math.min(1,r.sp*3),stn=pa*(1-s)*(1-cr)*(1-pr),bs=(.05+.11*pa)*(1-cr)*(1-pr);
   r.legL.rotation.x=Math.sin(pl)*A+cF*1.15+ag+land*.7+stn*.22+bs;r.legR.rotation.x=Math.sin(pq)*A+cF*1.15+ag+land*.7-stn*.12+bs;r.legL.rotation.z=(side?Math.sin(pl)*.22*Math.sign(sd):0)+pr*.1;r.legR.rotation.z=(side?Math.sin(pq)*.22*Math.sign(sd):0)-pr*.1;
@@ -1087,8 +1088,14 @@ function animRig0(r,dt,o){o=o||{};
   r.hips.position.y=.88-cr*.4-pr*.29-pa*.035*(1-cr)*(1-pr)-land*.14*(1-cr)+Math.cos(pl*2)*.025*s*(1-cr)-Math.abs(sl)*.04*(1-cr);r.hips.rotation.x=-1.45*pr;r.hips.rotation.y=-Math.sin(pl)*.07*s*(1-cr)-.3*stn+Math.sin(pl)*.1*cw;r.hips.rotation.z=Math.sin(r.tt*.9)*.012*(1-s)*(1-cr)+Math.sin(pl)*.05*cw}
  r.hit=Math.max(0,r.hit-dt*3);
  
- r.torso.rotation.set(-(.04+.15*s*(back?-.5:1))*(1-pr)-ps*.16-.27*cr*(1-pr)+.1*pr+(o.rec||0)*.05+r.hit*.35+(o.pit||0)*.25*(1-pr)-sl*.5*(1-pr)+(o.sit?-.12:0),Math.sin(pl)*.12*s*(1-ps*.5)*(1-pr)+(o.tw||0)+(r.gunK===0?.08:.3)*pa*(1-s)*(1-cr)*(1-pr),Math.sin(r.tt*1.3)*.012*(1-s)-(side?sd*.07:0));r.torso.scale.y=1+Math.sin(r.tt*2.1)*.008*(1-s);
+ r.torso.rotation.set(-(.04+.15*s*(back?-.5:1))*(1-pr)-ps*.16-.27*cr*(1-pr)+.1*pr+(o.rec||0)*.05+r.hit*.35+(o.pit||0)*.25*(1-pr)-sl*.5*(1-pr)+(o.sit===2?-.3:o.sit?-.12:0),Math.sin(pl)*.12*s*(1-ps*.5)*(1-pr)+(o.tw||0)+(r.gunK===0?.08:.3)*pa*(1-s)*(1-cr)*(1-pr),Math.sin(r.tt*1.3)*.012*(1-s)-(side?sd*.07:0));r.torso.scale.y=1+Math.sin(r.tt*2.1)*.008*(1-s);
  const ty=clamp(o.look||0,-1,1),tp=clamp((o.pit||0)*.7,-.6,.6);r.hy+=(ty-r.hy)*Math.min(1,dt*9);r.hpt+=(tp-r.hpt)*Math.min(1,dt*9);r.head.rotation.set(r.hpt-r.hit*.2+1.3*pr+.18*cr*(1-pr)+.03*pa,r.hy-(o.tw||0)*.4,r.gunK===0?0:-.1*pa*(1-pr));
+ if(!o.sit){const loc=(1-cr)*(1-pr),idl=(1-s)*loc,sw=Math.sin(r.tt*.33)*idl,sw2=Math.sin(r.tt*.21+1)*idl,spd2=o.spd||0,acc=(spd2-(r.ls===undefined?spd2:r.ls))/Math.max(dt,.001);r.ls=spd2;r.al=(r.al||0)+(clamp(acc*.011,-.16,.16)-(r.al||0))*Math.min(1,dt*6);
+  r.hips.position.x=Math.sin(pl)*.032*s*loc+sw*.026;r.hips.rotation.z+=Math.sin(pl)*.055*s*loc+sw*.032;r.hips.rotation.y+=Math.sin(pl)*.04*s*loc+sw2*.05;r.hips.rotation.x+=Math.cos(pl*2)*.025*s*loc;
+  r.legR.rotation.x+=Math.max(0,sw)*.08;r.kneeR.rotation.x-=Math.max(0,sw)*.12;r.legL.rotation.x+=Math.max(0,-sw)*.08;r.kneeL.rotation.x-=Math.max(0,-sw)*.12;r.legL.rotation.z-=sw*.03;r.legR.rotation.z-=sw*.03;
+  r.torso.rotation.z+=-Math.sin(pl)*.04*s*loc-sw*.025;r.torso.rotation.x+=Math.sin(r.tt*1.7)*.009*idl-r.al*loc+Math.abs(Math.sin(pl))*.015*s*loc;r.torso.rotation.y+=sw2*.04;
+  r.head.rotation.z+=Math.sin(pl)*.04*s*loc+Math.sin(r.tt*.43)*.03*idl;r.head.rotation.y+=(Math.sin(r.tt*.37)*.15+Math.sin(r.tt*.91)*.05)*idl*(1-pa);r.head.rotation.x+=Math.sin(r.tt*.53)*.05*idl*(1-pa)-Math.sin(pl*2)*.02*s*loc;
+  const fa=(ph,sg)=>clamp(-Math.sin(ph)*.45+(Math.cos(ph)>0&&Math.sin(ph)>0?-.25:0),-.5,.45)*s*loc;r.ft=[fa(pl),fa(pq)]}else r.ft=[0,0];
  if(o.dead){for(const sd2 of[-1,1]){const x=sd2*.35,y=-1,z=.15,l=Math.hypot(x,y,z),q=qFromTo([0,-1,0],[x/l,y/l,z/l]);(sd2<0?r.shL:r.shR).quaternion.set(q[0],q[1],q[2],q[3]);(sd2<0?r.elL:r.elR).quaternion.set(0,0,0,1)}r.wm.visible=false;return}
  r.wm.visible=!o.sit;const rec=o.rec||0,bob=Math.sin(r.tt*2.1)*.004,pump=s*Math.sin(r.ph*2)*.02*(1+ps);
  const pst=r.gunK===0,g=r.grips,sm=t=>t*t*(3-2*t),eA=sm(pa),M4=r.wm.matrix;
@@ -1099,7 +1106,7 @@ function animRig0(r,dt,o){o=o||{};
   const ws=Math.sin(r.ph),w2=Math.sin(r.ph*2),br=Math.sin(r.tt*1.7)*(1-s);
   let pit=(-.85+.12*Math.min(1,s))*(1-eA)+.02*eA;pit+=(-.4-pit)*ps*.8;
   pit+=w2*.03*s*(1-eA*.6)+br*.012*(1+eA)+rec*.07;
-  let yw=.05*eA+ws*.035*s*(1-eA*.7)-.03*ps;
+  let yw=.05*eA+ws*.035*s*(1-eA*.7)-.03*ps-clamp(o.turn||0,-1,1)*.07*(1-eA);
   let rz=.16*ps+ws*.02*s*(1-eA);
   let Px=.2-.015*eA-.03*ps,Py=.46+.04*eA-.02*ps+bob*2+pump*.6,Pz=-.085+.012*eA-.02*ps+rec*.045;
   pit=pit*(1-pr)+1.35*pr;Py+=.45*pr;Pz+=.1*pr;
@@ -1109,7 +1116,7 @@ function animRig0(r,dt,o){o=o||{};
  let rh=toT(g.rh),lh=toT(g.lh);const rl=o.rlp===undefined||o.rlp<0?0:Math.sin(Math.PI*clamp(o.rlp,0,1)),us=o.use||0;
  if(rl>0){const mg=toT([0,-.12,.06]);lh=[lh[0]+(mg[0]-lh[0])*rl,lh[1]+(mg[1]-lh[1])*rl,lh[2]+(mg[2]-lh[2])*rl]}
  if(us>0){lh=[lh[0]+(-.1-lh[0])*us,lh[1]+(.45-lh[1])*us,lh[2]+(-.16-lh[2])*us]}
- if(o.sit){lh=[-.2,.4,-.42];rh=[.2,.4,-.42]}
+ if(o.sit===2){lh=[-.3,.84,-.5];rh=[.3,.84,-.5]}else if(o.sit){lh=[-.2,.4,-.42];rh=[.2,.4,-.42]}
  r.tg={rh,lh};r.pol=.5-.26*pa;ikArm(r,1,rh[0],rh[1],rh[2]);r.pol=.5-(r.gunK===0?.3:.36)*pa;ikArm(r,-1,lh[0],lh[1],lh[2])}
 function mkBot(i,me,ap,team){
  ap=ap||rndAp(i);if(!me&&!ap.mx)ap.mx=1+(i*5+(i>>2))%6;const r=buildChar(ap,me?2:1);scene.add(r.g);if(me)return r;
@@ -5311,7 +5318,7 @@ function mxPose(r,o){const m=r.mx,B=m.B,H=m.H,rq=m.rq,rp=m.rp,cq=m.cq,V=THREE.Ve
  const prs=Math.max(0,Math.min(1,((o.pr||0)-.3)/.7)),pS=prs*prs*(3-2*prs),fq=new Q().setFromAxisAngle(_AX,-1.2*pS);
  for(const sd of[-1,1]){const nm=sd<0?'Left':'Right',lg=sd<0?r.legL:r.legR,kn=sd<0?r.kneeL:r.kneeR,Ml=Mh.clone().multiply(lg.matrix),Mk=Ml.clone().multiply(kn.matrix);
   const hipP=pt(Ml,0,0,0),kneeP=pt(Mk,0,0,0),ankP=pt(Mk,0,-.38,0),S=gp(nm+'UpLeg'),k=(rp[nm+'Leg'].distanceTo(rp[nm+'UpLeg'])+rp[nm+'Foot'].distanceTo(rp[nm+'Leg']))/.78*.99;
-  ik(nm+'UpLeg',nm+'Leg',nm+'Foot',S.clone().addScaledVector(ankP.clone().sub(hipP),k),S.clone().add(kneeP.clone().sub(hipP)));setW(nm+'Foot',fq.clone().multiply(rq[nm+'Foot']))}
+  ik(nm+'UpLeg',nm+'Leg',nm+'Foot',S.clone().addScaledVector(ankP.clone().sub(hipP),k),S.clone().add(kneeP.clone().sub(hipP)));setW(nm+'Foot',fq.clone().multiply(new Q().setFromAxisAngle(_AX,(r.ft?r.ft[sd<0?0:1]:0))).multiply(rq[nm+'Foot']))}
  m.sc.updateMatrixWorld(true);const cu=r.wm.visible?(window.__fax?1:.85):.25,fa=window.__fax||'z';for(const[b,q0,sg,j,th]of m.fg){const an=sg*cu*(th?(j===1?.35:.55):(j===1?.9:j===2?1.05:.7)),ax=th?'x':fa;b.quaternion.copy(q0).multiply(new Q().setFromAxisAngle(ax==='z'?new V(0,0,1):ax==='x'?new V(1,0,0):new V(0,1,0),an))}}
 /* ---------- veículos: física, combustível, dano, entrada e saída ---------- */
 const CPAR=[{n:'Sedã',mx:36,ac:16,st:1.7,gr:5.5,hp:100,fu:55,m:1},{n:'Hatch',mx:31,ac:18,st:2,gr:6.5,hp:80,fu:42,m:.85},{n:'Picape',mx:29,ac:13,st:1.5,gr:4.5,hp:150,fu:75,m:1.4}],PUMPS=[[229,-14],[235,-14]];
@@ -5423,7 +5430,7 @@ function mkVeh(kind,i,x,z,yaw){const S=VSPEC[kind];if(!VX.sc[S.p+'_body'])return
  c.wr=[];c.fw=[];c.rot=[];
  for(const k of S.wh||[])c.wr.push(part(k));
  if(S.rot){c.rot.push({g:part('ROT',vHub(VX.sc[S.p+'_ROT'])),ax:'y',k:1});if(S.rot[1])c.rot.push({g:part('TAIL'),ax:'z',k:1.7})}
- const T=CPAR[S.ty];c.ty=S.ty;c.L=S.L;c.hp=T.hp;c.fu=T.fu;c.vk=kind;
+ const T=CPAR[S.ty];c.ty=S.ty;c.L=S.L;c.hp=T.hp;c.fu=T.fu;c.vk=kind;{const hh=(un.max.y-un.min.y)*S.s;c.seatY=hh*.66;c.seatZ=.12}
  if(T.heli){c.heli=1;c.alt=0;c.vy=0;c.vl=0;c.rs=0;c.nr=7;c.hov=0}else{carFx(c,body,2.4);c.bk=1}
  body.traverse(o=>{if(o.isMesh)o.castShadow=true});return c}
 /* ---------- helicóptero: física de voo ---------- */
@@ -5816,7 +5823,7 @@ function render(dt){
  else{const a=T*.05;c.position.set(Math.cos(a)*300,130,Math.sin(a)*300);c.lookAt(0,15,0);canopy.visible=false}
  if(prev)pvFrame(dt);
  const sz=playing?zoomOf(P.w):0;
- if(playerM){const pv=playing&&cfg.view===3&&!P.car&&tppDist>1.0;playerM.g.visible=!!pv;if(pv){const fy=P.drop?P.y-1.65:Hs(P.x,P.z)+P.jh,spd=Math.hypot(P.vx,P.vz);playerM.g.position.set(P.x,fy,P.z);playerM.g.rotation.y=P.by;
+ if(playerM){const rb=!!(P.car&&P.car.bk&&P.car.seatY),pv=playing&&cfg.view===3&&((!P.car&&tppDist>1.0)||rb);playerM.g.visible=!!pv;if(rb&&pv){const c=P.car;c.g.updateMatrixWorld(true);playerM.g.position.set(0,c.seatY-.57,c.seatZ);c.g.localToWorld(playerM.g.position);playerM.g.quaternion.copy(c.g.quaternion);rigGun(playerM,P.w);animRig(playerM,dt,{sit:2,tw:-c.steer*.3,spd:0})}else if(pv){const fy=P.drop?P.y-1.65:Hs(P.x,P.z)+P.jh,spd=Math.hypot(P.vx,P.vz);playerM.g.position.set(P.x,fy,P.z);playerM.g.rotation.set(0,P.by,0);
   const fd=spd>.2?(P.vx*-Math.sin(P.by)+P.vz*-Math.cos(P.by))/spd:1,sd=spd>.2?(P.vx*Math.cos(P.by)+P.vz*-Math.sin(P.by))/spd:0,tw=clamp(wrap(P.yaw-P.by),-1.2,1.2)*.6;
   rigGun(playerM,P.w);animRig(playerM,dt,{spd:P.spd||0,cr:P.cr,pr:P.prn,air:P.jh>0||P.drop?1:0,rec:P.rec,pit:P.pitch,fd,sd,tw,turn:P.turn||0,slope:Math.atan2(Hs(P.x-Math.sin(P.by)*.6,P.z-Math.cos(P.by)*.6)-Hs(P.x+Math.sin(P.by)*.6,P.z+Math.cos(P.by)*.6),1.2),aim:Math.max(adsT,P.rec>.3?1:0),spr:P.sprF||0,rlp:P.rl>0?1-P.rl/P.rlT:-1,use:P.use?Math.sin(Math.PI*clamp(1-P.use.t/P.use.T,0,1)):0,look:clamp(wrap(P.yaw-P.by),-1,1)})}}
  const tfv=(playing&&state==='play'&&ads&&!P.car&&P.rl<=0)?1:0;adsT+=(tfv-adsT)*Math.min(1,dt*12);const tgt=sz?75/sz:(cfg.view===3?57:51);sprK+=((playing&&state==='play'&&P.sprF&&P.spd>5.5&&!P.car&&!ads?1:0)-sprK)*Math.min(1,dt*4);const fov=75+(tgt-75)*adsT+sprK*6*(1-adsT);if(Math.abs(c.fov-fov)>.05){c.fov=fov;c.updateProjectionMatrix()}
@@ -5835,8 +5842,8 @@ function render(dt){
  const usePost=post&&rtScene;renderer.setRenderTarget(usePost?post:null);renderer.clear();renderer.render(prev?pvScene:scene,prev?pvCam:c);
  if(playing&&state==='play'&&!P.drop&&!P.car&&cfg.view===1&&!scopeView){
   renderer.clearDepth();const w=WP[P.w],g2=guns[P.w],at=P.att[P.w];if(gunRoot.children[0]!==g2){gunRoot.clear();gunRoot.add(g2)}
-  const sc=.9-.18*adsT,bob=P.mv?Math.sin(P.bob)*.006*(1-adsT*.8):0,bob2=P.mv?Math.abs(Math.cos(P.bob))*.005*(1-adsT*.8):0,rp=P.rl>0?1-P.rl/P.rlT:0,rlA=P.rl>0&&!g2.userData.fp?Math.sin(Math.PI*clamp(rp,0,1)):0;
-  gunRoot.scale.setScalar(sc);gunRoot.position.set(.2*(1-adsT)+bob-rlA*.05,-.22*(1-adsT)-(w.ads+(at.sc?.035:0))*sc*adsT+bob2-rlA*.12,-.4*(1-adsT)-.5*adsT+P.rec*.04);gunRoot.rotation.set(P.rec*.06+rlA*.5,0,-rlA*.35);
+  const sc=.9+.05*adsT,bob=P.mv?Math.sin(P.bob)*.006*(1-adsT*.8):0,bob2=P.mv?Math.abs(Math.cos(P.bob))*.005*(1-adsT*.8):0,rp=P.rl>0?1-P.rl/P.rlT:0,rlA=P.rl>0&&!g2.userData.fp?Math.sin(Math.PI*clamp(rp,0,1)):0;
+  gunRoot.scale.setScalar(sc);gunRoot.position.set(.2*(1-adsT)+bob-rlA*.05,-.22*(1-adsT)-(w.ads+(at.sc?.035:0))*sc*adsT+bob2-rlA*.12,-.4*(1-adsT)-.47*adsT+P.rec*.04);gunRoot.rotation.set(P.rec*.06+rlA*.5,0,-rlA*.35);
   g2.userData.mag.position.y=P.rl>0?-Math.sin(Math.PI*clamp(rp*1.5,0,1))*.2:0;if(g2.userData.bolt){const bp=P.boltT>0?1-P.boltT/WP[P.w].cd:1,k2=bp<.15?0:bp<.35?(bp-.15)/.2:bp<.6?1:bp<.8?1-(bp-.6)/.2:0;g2.userData.bolt.position.z=k2*.07;g2.userData.bolt.rotation.z=-k2*.6}
   if(g2.userData.fp)fpTick(g2,dt);const fl=g2.userData.fl;fl.visible=P.rec>.75&&!at.sp;fl.quaternion.copy(gCam.quaternion);fl.rotation.z=R()*6;fl.scale.setScalar(rr(.8,1.3));
   renderer.render(gScene,gCam)}
