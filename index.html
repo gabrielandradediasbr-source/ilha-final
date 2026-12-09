@@ -5888,7 +5888,7 @@ function render(dt){
  if(window.__fc){c.position.set(...window.__fc[0]);c.lookAt(...window.__fc[1])}
  c.updateMatrixWorld();c.matrixWorld.extractBasis(rgt,upv,fwd);
  for(const b of bots){const d=Math.hypot(b.x-fp.x,b.z-fp.z),near=!b.dead&&d<(b.ally?110:60)&&playing;b.g.visible=d<(touch?260:380);b.tag.visible=b.hb0.visible=b.hb1.visible=near;if(near){b.tag.position.set(b.x,b.y+2.35,b.z);b.hb0.position.set(b.x,b.y+2.1,b.z);b.hb0.scale.set(1.2,.1,1);const w=Math.max(.001,1.2*b.hp/100);b.hb1.scale.set(w,.07,1);b.hb1.position.set(b.x-rgt.x*(1.2-w)/2,b.y+2.1,b.z-rgt.z*(1.2-w)/2)}}
- for(const cr of cars){const dd=Math.hypot(cr.x-fp.x,cr.z-fp.z);cr.g.visible=P&&(cr===P.car||dd<(touch?170:250));if(cr.lodS){const f=touch&&dd>55&&cr!==P.car;if(f!==!!cr.lodF){cr.lodF=f;for(const o of cr.lodS)o.visible=!f}}}
+ for(const cr of cars){const dd=Math.hypot(cr.x-fp.x,cr.z-fp.z);cr.g.visible=P&&(cr===P.car||dd<(touch?170:250));if(cr.lodS){const f=touch&&dd>55&&!(P&&cr===P.car);if(f!==!!cr.lodF){cr.lodF=f;for(const o of cr.lodS)o.visible=!f}}}
  for(const it of gitems){const d=Math.hypot(it.x-fp.x,it.z-fp.z);it.g.visible=d<110;if(d<40){it.g.userData.m.rotation.y+=dt*.9;it.g.position.y=it.g.userData.y0+.06+Math.sin(T*2+it.x)*.03}}for(const b of lboxes)b.g.visible=Math.hypot(b.x-fp.x,b.z-fp.z)<140;
  renderer.shadowMap.needsUpdate=cfg.q>=2||(frameN%(touch?3:2))===0;
  const scopeView=!!(playing&&sz>=3&&adsT>.7);if(scopeView!==!!scopeOn){scopeOn=scopeView;$('sc').style.display=scopeView?'block':'none'}
