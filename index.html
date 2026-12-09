@@ -1116,7 +1116,7 @@ function animRig0(r,dt,o){o=o||{};
  let rh=toT(g.rh),lh=toT(g.lh);const rl=o.rlp===undefined||o.rlp<0?0:Math.sin(Math.PI*clamp(o.rlp,0,1)),us=o.use||0;
  if(rl>0){const mg=toT([0,-.12,.06]);lh=[lh[0]+(mg[0]-lh[0])*rl,lh[1]+(mg[1]-lh[1])*rl,lh[2]+(mg[2]-lh[2])*rl]}
  if(us>0){lh=[lh[0]+(-.1-lh[0])*us,lh[1]+(.45-lh[1])*us,lh[2]+(-.16-lh[2])*us]}
- if(o.sit===2){lh=[-.3,.84,-.5];rh=[.3,.84,-.5]}else if(o.sit){lh=[-.2,.4,-.42];rh=[.2,.4,-.42]}
+ if(o.sit===2){lh=[-.3,.28,-.45];rh=[.3,.28,-.45]}else if(o.sit){lh=[-.2,.4,-.42];rh=[.2,.4,-.42]}
  r.tg={rh,lh};r.pol=.5-.26*pa;ikArm(r,1,rh[0],rh[1],rh[2]);r.pol=.5-(r.gunK===0?.3:.36)*pa;ikArm(r,-1,lh[0],lh[1],lh[2])}
 function mkBot(i,me,ap,team){
  ap=ap||rndAp(i);if(!me&&!ap.mx)ap.mx=1+(i*5+(i>>2))%6;const r=buildChar(ap,me?2:1);scene.add(r.g);if(me)return r;
@@ -5488,7 +5488,7 @@ function fpSkin(g,k){k=k==null?1:k;if(!WM.sc.fp||g.userData.fp)return;if(!WCFG[k
  let gm=null,gb=null;src.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;if(o.material&&o.material.name==='material_0')gm=o}if(o.isBone&&/^Gun_/.test(o.name))gb=o});
  const mx=new THREE.AnimationMixer(src),A={};for(const a of WM.fpA)A[a.name]=mx.clipAction(a);
  for(const n of['Shot','Reload_Fast','Draw']){A[n].setLoop(THREE.LoopOnce);A[n].clampWhenFinished=true}A.Idle.play();g.add(hold);
- let hl=null;if(WCFG[k]&&WCFG[k].one)src.traverse(o=>{if(o.isBone&&/^l_upperarm/.test(o.name))hl=o});const f={mx,A,cur:'Idle',lr:0,sh:0,dr:0,lt:-9,hold,off,gh:null,gb:null,rel:null,hl};
+ let hl=null,bu=null,bf=null,bw=null,bm=null;src.traverse(o=>{if(!o.isBone)return;if(/^l_upperarm/.test(o.name))bu=o;else if(/^l_forearm/.test(o.name))bf=o;else if(/^l_wrist/.test(o.name))bw=o;else if(/^l_middle_low/.test(o.name))bm=o});if(WCFG[k]&&WCFG[k].one)hl=bu;const f={mx,A,cur:'Idle',lr:0,sh:0,dr:0,lt:-9,hold,off,gh:null,gb:null,rel:null,hl,ik:null};
  if(k!==1){if(gm)gm.visible=false;const gh=g.children.find(c=>c.userData.gun);if(gh&&gb){mx.update(.001);g.updateMatrixWorld(true);const iG=new THREE.Matrix4().copy(g.matrixWorld).invert();f.rel=new THREE.Matrix4().copy(iG).multiply(gb.matrixWorld).invert();f.gh=gh;f.gb=gb;gh.matrixAutoUpdate=false}}
  else{WP[1].mz=[0,.05,-.66];g.userData.fl.position.set(...WP[1].mz)}
  g.userData.fp=f}
@@ -5496,7 +5496,15 @@ let fpT=0;function fpTick(g,dt){const f=g.userData.fp,A=f.A;fpT+=dt;if(fpT-f.lt>
  if(P.rec>f.lr+.25){f.sh=.14;A.Shot.reset().play();if(f.cur!=='Shot'){A[f.cur].fadeOut(.04);f.cur='Shot'}}f.lr=P.rec;f.sh=Math.max(0,f.sh-dt);f.dr=Math.max(0,f.dr-dt);
  const want=P.rl>0?'Reload_Fast':f.sh>0?'Shot':f.dr>0?'Draw':(P.mv&&adsT<.5?'Walk':'Idle');
  if(want!==f.cur){const n=A[want];if(want!=='Shot'){n.reset();n.fadeIn(.12).play();if(want==='Reload_Fast')n.setEffectiveTimeScale(n.getClip().duration/Math.max(.5,P.rlT))}A[f.cur].fadeOut(.12);f.cur=want}
- f.mx.update(dt);if(f.hl){f.hl.scale.setScalar(1e-4);f.hl.updateMatrixWorld(true)}f.hold.position.set(WM.fpC.x+f.off[0],WM.fpC.y+f.off[1],WM.fpC.z+f.off[2]);if(f.gh){g.updateMatrixWorld(true);const iG=new THREE.Matrix4().copy(g.matrixWorld).invert();f.gh.matrix.copy(iG).multiply(f.gb.matrixWorld).multiply(f.rel);f.gh.matrixWorldNeedsUpdate=true}f.hold.rotation.set(WM.fpC.rx,Math.PI+WM.fpC.ry,0);f.hold.scale.setScalar(WM.fpC.s)}
+ f.mx.update(dt);if(f.hl){f.hl.scale.setScalar(1e-4);f.hl.updateMatrixWorld(true)}f.hold.position.set(WM.fpC.x+f.off[0],WM.fpC.y+f.off[1],WM.fpC.z+f.off[2]);if(f.gh){g.updateMatrixWorld(true);const iG=new THREE.Matrix4().copy(g.matrixWorld).invert();f.gh.matrix.copy(iG).multiply(f.gb.matrixWorld).multiply(f.rel);f.gh.matrixWorldNeedsUpdate=true}f.hold.rotation.set(WM.fpC.rx,Math.PI+WM.fpC.ry,0);f.hold.scale.setScalar(WM.fpC.s);if(f.ik)fpIK(g,f,dt)}
+const _V=THREE.Vector3,_Q=THREE.Quaternion,_wp=b=>new _V().setFromMatrixPosition(b.matrixWorld);
+function _aim(b,c,dir){b.updateMatrixWorld(true);const cur=_wp(c).sub(_wp(b)).normalize(),dq=new _Q().setFromUnitVectors(cur,dir),bq=b.getWorldQuaternion(new _Q()),pq=b.parent.getWorldQuaternion(new _Q());b.quaternion.copy(pq.invert().multiply(dq.multiply(bq)));b.updateMatrixWorld(true)}
+function fpIK(g,f,dt){const I=f.ik,want=(f.cur==='Reload_Fast'||f.cur==='Draw')?0:1;I.w+=(want-I.w)*Math.min(1,dt*9);if(I.w<.02)return;f.hold.updateMatrixWorld(true);g.updateMatrixWorld(true);
+ const S=_wp(I.bu),E=_wp(I.bf),W=_wp(I.bw),M=_wp(I.bm),L1=S.distanceTo(E),L2=E.distanceTo(W),palm=W.distanceTo(M)*.9;
+ const grip=new _V(...I.lh).applyMatrix4(g.matrixWorld),dg=grip.clone().sub(S).normalize(),Tw=grip.clone().addScaledVector(dg,-palm),T=W.clone().lerp(Tw,I.w);
+ const d=T.clone().sub(S);let dl=d.length();dl=Math.min(L1+L2-1e-4,Math.max(Math.abs(L1-L2)+1e-4,dl));d.normalize();const a=(L1*L1-L2*L2+dl*dl)/(2*dl),h=Math.sqrt(Math.max(0,L1*L1-a*a));
+ let pv=E.clone().sub(S);pv.addScaledVector(d,-pv.dot(d));if(pv.lengthSq()<1e-10)pv.set(0,-1,0);pv.normalize();const En=S.clone().addScaledVector(d,a).addScaledVector(pv,h),Tc=S.clone().addScaledVector(d,dl);
+ _aim(I.bu,I.bf,En.clone().sub(S).normalize());_aim(I.bf,I.bw,Tc.clone().sub(_wp(I.bf)).normalize())}
 function wApply(key){for(const k in WCFG)if(WCFG[k].f===key){if(k==1){if(WM.sc.fp&&guns[1]){continue}}if(guns[k])wpnSkin(guns[k],+k,0);if(gunsT[k])wpnSkin(gunsT[k],+k,1)}
  if(key==='armor')vestAll();if(key==='fp')for(const k of[1,2,5,8,0,3,4,6,7,9,10,11])if(guns[k]){if(k!==1&&!guns[k].userData.sk)continue;fpSkin(guns[k],k)}if(key==='ak'&&gunsT[1])wpnSkin(gunsT[1],1,1)}
 function wLoad(i){if(i>=WFILES.length)return;const key=WFILES[i],nx=()=>setTimeout(()=>wLoad(i+1),60);
