@@ -5475,7 +5475,7 @@ const WCFG={1:{f:'ak',ry:0,L:.9,d:.045,ads:.092,rh:[0,-.04,.02],lh:[0,0,-.29]},2
  4:{f:'k98',ry:-Math.PI/2,L:1.1,d:.035,ads:.057,rh:[0,-.05,.04],lh:[0,-.02,-.3]},
  6:{f:'m14',ry:0,L:.95,d:.05,ads:.072,rh:[0,-.08,.04],lh:[0,-.03,-.36]},
  7:{f:'sks',ry:Math.PI/2,L:1,d:.045,ads:.067,rh:[0,-.06,-.01],lh:[0,-.02,-.36]}};
-const WFILES=['ak','arma','awm','ump','armor','fp','pst','sg','k98','m14','sks','mrm','k98s','rev'];
+const WFILES=['ak','arma','awm','ump','armor','arm','fp','pst','sg','k98','m14','sks','mrm','k98s','rev'];
 function wBuild(k){const c=WCFG[k],inner=WM.sc[c.f].clone(true),hold=new THREE.Group();inner.rotation.order='YXZ';inner.rotation.x=c.rx||0;inner.rotation.y=c.ry;hold.add(inner);hold.updateMatrixWorld(true);
  let bb=new THREE.Box3().setFromObject(hold);const s=c.L/(bb.max.z-bb.min.z);inner.scale.setScalar(s);hold.updateMatrixWorld(true);bb.setFromObject(hold);
  inner.position.set(-(bb.min.x+bb.max.x)/2,.045-(bb.max.y-c.d),(c.bz||.26)-bb.max.z);hold.userData.wp=1;hold.userData.gun=1;return hold}
@@ -5483,8 +5483,8 @@ function wpnSkin(g,k,t){const c=WCFG[k];if(!c||!WM.sc[c.f]||g.userData.sk)return
  for(const ch of g.children.slice()){if(keep.has(ch)||ch.userData.isArm)continue;if(ch.isMesh)ch.visible=false;else ch.traverse(m=>{if(m.isMesh)m.visible=false})}
  const gr=g.userData.grips;gr.rh=c.rh;gr.lh=c.lh;WP[k].ads=c.ads;WP[k].mz=[0,.05,(c.bz||.26)-c.L-.02];g.userData.fl.position.set(...WP[k].mz);
  if(!t)for(const ch of g.children.slice())if(ch.userData.isArm)g.remove(ch);
- g.add(wBuild(k));if(!t){if(WM.sc.fp)fpSkin(g,k);else{hand(g,...c.rh);hand(g,...c.lh);arms(g,c.rh,c.lh)}}}
-function fpSkin(g,k){k=k==null?1:k;if(!WM.sc.fp||g.userData.fp||(WCFG[k]&&WCFG[k].one&&0))return;if(!WCFG[k]){const gw=new THREE.Group(),keep=new Set([g.userData.fl,g.userData.sup,...Object.values(g.userData.sc||{})]);gw.userData.gun=1;for(const ch of g.children.slice()){if(keep.has(ch)||ch.userData.isArm||ch.userData.rig)continue;gw.add(ch)}g.add(gw)}for(const ch of g.children.slice()){if(ch===g.userData.fl)continue;if(ch.userData.isArm)g.remove(ch);else if(k===1){if(ch.userData.wp)g.remove(ch);else if(ch.isMesh)ch.visible=false;else if(ch!==g.userData.sup&&!Object.values(g.userData.sc||{}).includes(ch))ch.traverse(m=>{if(m.isMesh)m.visible=false})}}
+ g.add(wBuild(k));if(!t){if(WM.sc.arm)armSkin(g,k);else if(WM.sc.fp)fpSkin(g,k);else{hand(g,...c.rh);hand(g,...c.lh);arms(g,c.rh,c.lh)}}}
+function fpSkin(g,k){k=k==null?1:k;if(!WM.sc.fp||WM.sc.arm||g.userData.fp)return;if(!WCFG[k]){const gw=new THREE.Group(),keep=new Set([g.userData.fl,g.userData.sup,...Object.values(g.userData.sc||{})]);gw.userData.gun=1;for(const ch of g.children.slice()){if(keep.has(ch)||ch.userData.isArm||ch.userData.rig)continue;gw.add(ch)}g.add(gw)}for(const ch of g.children.slice()){if(ch===g.userData.fl)continue;if(ch.userData.isArm)g.remove(ch);else if(k===1){if(ch.userData.wp)g.remove(ch);else if(ch.isMesh)ch.visible=false;else if(ch!==g.userData.sup&&!Object.values(g.userData.sc||{}).includes(ch))ch.traverse(m=>{if(m.isMesh)m.visible=false})}}
  const src=THREE.SkeletonUtils.clone(WM.sc.fp),hold=new THREE.Group(),C=WM.fpC,ak=WCFG[1].rh,rh=k===1?ak:(WCFG[k]||g.userData.grips).rh,ho=[0,0,0],off=[ho[0],rh[1]-ak[1]+ho[1],rh[2]-ak[2]+ho[2]];hold.add(src);hold.rotation.y=Math.PI;hold.scale.setScalar(C.s);hold.position.set(C.x+off[0],C.y+off[1],C.z+off[2]);hold.userData.rig=1;
  let gm=null,gb=null;src.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;if(o.material&&o.material.name==='material_0')gm=o}if(o.isBone&&/^Gun_/.test(o.name))gb=o});
  const mx=new THREE.AnimationMixer(src),A={};for(const a of WM.fpA)A[a.name]=mx.clipAction(a);
@@ -5506,8 +5506,38 @@ function fpIK(g,f,dt){const I=f.ik,want=(f.cur==='Reload_Fast'||f.cur==='Draw')?
  const d=T.clone().sub(S);let dl=d.length();dl=Math.min(L1+L2-1e-4,Math.max(Math.abs(L1-L2)+1e-4,dl));d.normalize();const a=(L1*L1-L2*L2+dl*dl)/(2*dl),h=Math.sqrt(Math.max(0,L1*L1-a*a));
  let pv=E.clone().sub(S);pv.addScaledVector(d,-pv.dot(d));if(pv.lengthSq()<1e-10)pv.set(0,-1,0);pv.normalize();const En=S.clone().addScaledVector(d,a).addScaledVector(pv,h),Tc=S.clone().addScaledVector(d,dl);
  _aim(I.bu,I.bf,En.clone().sub(S).normalize());_aim(I.bf,I.bw,Tc.clone().sub(_wp(I.bf)).normalize())}
-function wApply(key){for(const k in WCFG)if(WCFG[k].f===key){if(k==1){if(WM.sc.fp&&guns[1]){continue}}if(guns[k])wpnSkin(guns[k],+k,0);if(gunsT[k])wpnSkin(gunsT[k],+k,1)}
- if(key==='armor')vestAll();if(key==='fp')for(const k of[1,2,5,8,0,3,4,6,7,9,10,11])if(guns[k]){if(k!==1&&!guns[k].userData.sk)continue;fpSkin(guns[k],k)}if(key==='ak'&&gunsT[1])wpnSkin(gunsT[1],1,1)}
+/* ---------- braço de luvas com esqueleto próprio (pele calculada em código) ---------- */
+const ARMR={g:null,qF:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(0,0,1,0,-1,0,0,0,0,-1,0,0,0,0,0,1)),YW:.04,YK:.26,YF:.38,S:.42};
+function armGeo(){if(ARMR.g)return ARMR.g;let mesh=null;WM.sc.arm.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});WM.sc.arm.updateMatrixWorld(true);
+ const sg=mesh.geometry,P=sg.attributes.position,N=sg.attributes.normal,U=sg.attributes.uv,M=mesh.matrixWorld,nm=new THREE.Matrix3().getNormalMatrix(M),n=P.count,v=new THREE.Vector3(),pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);
+ for(let i=0;i<n;i++){v.fromBufferAttribute(P,i).applyMatrix4(M);pos.set([v.x,v.y,v.z],i*3);if(N){v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nor.set([v.x,v.y,v.z],i*3)}if(U)uv.set([U.getX(i),U.getY(i)],i*2)}
+ const idx=sg.index?Array.from(sg.index.array):Array.from({length:n},(_,i)=>i),sd=i=>pos[i*3+2]>0?1:0,out={mat:(()=>{const m=mesh.material.clone();m.skinning=true;return m})(),sides:[]};
+ for(const side of[0,1]){const map=new Map(),vs=[],ind=[];for(let t=0;t<idx.length;t+=3){if(sd(idx[t])!==side)continue;for(let j=0;j<3;j++){const o=idx[t+j];if(!map.has(o)){map.set(o,vs.length);vs.push(o)}ind.push(map.get(o))}}
+  const m=vs.length,p2=new Float32Array(m*3),n2=new Float32Array(m*3),u2=new Float32Array(m*2),si=new Uint16Array(m*4),sw=new Float32Array(m*4);let cx=0,cz=0,cn=0;
+  const ss=(a,b,y)=>{const t=Math.min(1,Math.max(0,(y-a)/(b-a)));return t*t*(3-2*t)};
+  vs.forEach((o,i)=>{p2.set(pos.subarray(o*3,o*3+3),i*3);n2.set(nor.subarray(o*3,o*3+3),i*3);u2.set(uv.subarray(o*2,o*2+2),i*2);const y=pos[o*3+1];if(y<-.35){cx+=pos[o*3];cz+=pos[o*3+2];cn++}
+   const s1=ss(ARMR.YW-.05,ARMR.YW+.05,y),s2=ss(ARMR.YK-.03,ARMR.YK+.03,y),s3=ss(ARMR.YF-.03,ARMR.YF+.03,y);si.set([0,1,2,3],i*4);sw.set([1-s1,s1-s2,s2-s3,s3],i*4)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p2,3));g.setAttribute('normal',new THREE.BufferAttribute(n2,3));g.setAttribute('uv',new THREE.BufferAttribute(u2,2));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setIndex(ind);
+  out.sides[side]={g,cx:cn?cx/cn:0,cz:cn?cz/cn:0}}
+ return ARMR.g=out}
+function armMake(side){const G=armGeo(),s=G.sides[side],A=new THREE.Group(),b=[0,1,2,3].map(()=>new THREE.Bone());b[0].position.set(s.cx,-.5,s.cz);b[1].position.set(0,ARMR.YW+.5,0);b[2].position.set(0,ARMR.YK-ARMR.YW,0);b[3].position.set(0,ARMR.YF-ARMR.YK,0);b[0].add(b[1]);b[1].add(b[2]);b[2].add(b[3]);
+ const m=new THREE.SkinnedMesh(s.g,G.mat);m.frustumCulled=false;m.castShadow=false;A.add(m,b[0]);A.updateMatrixWorld(true);m.bind(new THREE.Skeleton(b));A.userData.userArm=1;return{A,b,cx:s.cx,cz:s.cz,sg:side?1:-1}}
+function armSkin(g,k){if(g.userData.arm||!WM.sc.arm)return;const c=WCFG[k]||{};for(const ch of g.children.slice())if(ch.userData.isArm||ch.userData.rig)g.remove(ch);
+ const o={k,one:!!c.one,dr:1,lt:-9,arms:[]};for(const side of c.one?[1]:[1,0]){const a=armMake(side);a.A.userData.arm=1;g.add(a.A);o.arms.push(a)}g.userData.arm=o}
+let armLastK=-1;const _av=new THREE.Vector3(),_ad=new THREE.Vector3(),_aq=new THREE.Quaternion();
+function armTick(g,dt){const o=g.userData.arm;if(armLastK!==o.k){o.dr=1;armLastK=o.k}o.dr=Math.max(0,o.dr-dt*3.4);
+ const e=o.dr*o.dr;g.position.y=-.42*e;g.rotation.x=-.45*e;
+ const c=WCFG[o.k],w=WP[o.k],rp=P.rl>0?1-P.rl/P.rlT:0,rs=P.rl>0?Math.sin(Math.PI*Math.min(1,Math.max(0,rp))):0;
+ let pump=0;if((o.k===3||o.k===9)&&P.cd>0){const pr=1-P.cd/w.cd;pump=pr>.15&&pr<.85?Math.sin(Math.PI*(pr-.15)/.7):0}
+ let bo=0;if(w.bolt&&P.boltT>0){const bp=1-P.boltT/w.cd;bo=bp<.15?0:bp<.35?(bp-.15)/.2:bp<.6?1:bp<.8?1-(bp-.6)/.2:0}
+ for(const a of o.arms){const right=a.sg>0,gp=right?c.rh:c.lh;let x=gp[0]+(c.one?.05:0),y=gp[1],z=gp[2],c1=right?(c.one?1.25:.95):.8,c2=right?(c.one?1.3:1):.9;
+  if(right){x+=.04*bo;y+=.05*bo;z+=.1*bo;c1-=.35*bo}else{z+=.1*pump;const m=rs;x+=(-.03-x)*m;y+=(-.3-y)*m;z+=(.1-z)*m;c1*=1-.75*m;c2*=1-.75*m}
+  const ax=right?gp[0]+.12:gp[0]-.15,ay=gp[1]-.5,az=gp[2]+(right?.55:.7);
+  _ad.set(x-ax,y-ay,z-az).normalize();_aq.setFromUnitVectors(_av.set(0,0,-1),_ad).multiply(ARMR.qF);a.A.quaternion.copy(_aq);a.A.scale.setScalar(ARMR.S);
+  _av.set(a.cx,.15,a.cz).multiplyScalar(ARMR.S).applyQuaternion(_aq);a.A.position.set(x,y,z).sub(_av);
+  const sgn=(window.__cs||1)*(right?-1:1);a.b[1].rotation.x=sgn*.12;a.b[2].rotation.x=sgn*c1;a.b[3].rotation.x=sgn*c2}}
+function wApply(key){for(const k in WCFG)if(WCFG[k].f===key){if(k==1&&WM.sc.fp&&!WM.sc.arm&&guns[1])continue;if(guns[k])wpnSkin(guns[k],+k,0);if(gunsT[k])wpnSkin(gunsT[k],+k,1)}
+ if(key==='armor')vestAll();if(key==='arm')for(const k of[1,2,5,8,0,3,4,6,7,9,10,11])if(guns[k]&&guns[k].userData.sk)armSkin(guns[k],k);if(key==='fp')for(const k of[1,2,5,8,0,3,4,6,7,9,10,11])if(guns[k]){if(k!==1&&!guns[k].userData.sk)continue;fpSkin(guns[k],k)}if(key==='ak'&&gunsT[1])wpnSkin(gunsT[1],1,1)}
 function wLoad(i){if(i>=WFILES.length)return;const key=WFILES[i],nx=()=>setTimeout(()=>wLoad(i+1),60);
  assetBuf('w_'+key+'.glb',WB64?WB64[key]:null).then(buf=>{
   new THREE.GLTFLoader().parse(buf,'',gl=>{gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){m.envMapIntensity=1.15;if(m.map)m.map.anisotropy=8}}});
@@ -5854,7 +5884,7 @@ function render(dt){
   const sc=.9+.05*adsT,bob=P.mv?Math.sin(P.bob)*.006*(1-adsT*.8):0,bob2=P.mv?Math.abs(Math.cos(P.bob))*.005*(1-adsT*.8):0,rp=P.rl>0?1-P.rl/P.rlT:0,rlA=P.rl>0&&!g2.userData.fp?Math.sin(Math.PI*clamp(rp,0,1)):0;
   gunRoot.scale.setScalar(sc);gunRoot.position.set(.2*(1-adsT)+bob-rlA*.05,-.22*(1-adsT)-(w.ads+(at.sc?.035:0))*sc*adsT+bob2-rlA*.12,-.4*(1-adsT)-.47*adsT+P.rec*.04);gunRoot.rotation.set(P.rec*.06+rlA*.5,0,-rlA*.35);
   g2.userData.mag.position.y=P.rl>0?-Math.sin(Math.PI*clamp(rp*1.5,0,1))*.2:0;if(g2.userData.bolt){const bp=P.boltT>0?1-P.boltT/WP[P.w].cd:1,k2=bp<.15?0:bp<.35?(bp-.15)/.2:bp<.6?1:bp<.8?1-(bp-.6)/.2:0;g2.userData.bolt.position.z=k2*.07;g2.userData.bolt.rotation.z=-k2*.6}
-  if(g2.userData.fp)fpTick(g2,dt);const fl=g2.userData.fl;fl.visible=P.rec>.75&&!at.sp;fl.quaternion.copy(gCam.quaternion);fl.rotation.z=R()*6;fl.scale.setScalar(rr(.8,1.3));
+  if(g2.userData.fp)fpTick(g2,dt);else if(g2.userData.arm)armTick(g2,dt);const fl=g2.userData.fl;fl.visible=P.rec>.75&&!at.sp;fl.quaternion.copy(gCam.quaternion);fl.rotation.z=R()*6;fl.scale.setScalar(rr(.8,1.3));
   renderer.render(gScene,gCam)}
  if(usePost){renderer.setRenderTarget(null);renderer.clear();renderer.render(quadScene,quadCam)}}
 const cpx=$('cp').getContext('2d');
