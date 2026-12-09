@@ -1,0 +1,21 @@
+/* Ilha Final - service worker. Mude VER a cada versão nova para o app avisar a atualização. */
+const VER = '38.0.0';
+const CACHE = 'ilha-' + VER;
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'assets/audi.bin.wasm', 'assets/dodge.bin.wasm', 'assets/mx0.glb.wasm', 'assets/mx1.glb.wasm', 'assets/mx2.glb.wasm', 'assets/mx3.glb.wasm', 'assets/mx4.glb.wasm', 'assets/mx5.glb.wasm', 'assets/w_ak.glb.wasm', 'assets/w_arma.glb.wasm', 'assets/w_armor.glb.wasm', 'assets/w_awm.glb.wasm', 'assets/w_fp.glb.wasm', 'assets/w_ump.glb.wasm'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(u => fetch(u, {cache: 'reload'}).then(r => { if (r.ok) return c.put(u, r); }).catch(() => {})))));
+});
+self.addEventListener('message', e => { if (e.data === 'SKIP') self.skipWaiting(); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ilha-') && k !== CACHE && k !== 'ilha-ext').map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+  if (u.origin === location.origin) {
+    e.respondWith(caches.match(r, {ignoreSearch: true}).then(c => c || fetch(r).catch(() => r.mode === 'navigate' ? caches.match('index.html') : Response.error())));
+  } else if (u.hostname === 'cdnjs.cloudflare.com') {
+    e.respondWith(caches.open('ilha-ext').then(c => c.match(r).then(hit => hit || fetch(r).then(n => { c.put(r, n.clone()); return n; }))));
+  }
+});
