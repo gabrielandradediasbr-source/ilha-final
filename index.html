@@ -180,7 +180,7 @@ body.menu .g,body.menu .bt,body.menu #jr,body.menu #jk{display:none!important}
 </div>
 <script>(function(){var t=document.getElementById('stb');if(!t)return;t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.dataset.p;t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('#stp .pg').forEach(function(g){g.style.display=g.dataset.p===p?'flex':'none'})})})();</script>
 <script>
-(function(){var V='59.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
+(function(){var V='60.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
 var reg=null,inst=window.top===window&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
 function msg(t,show){$('upm').textContent=t;$('upn').style.display=show?'block':'none';$('upb').style.display=show?'block':'none'}
 if(!inst){$('upm').textContent='Atualização automática: disponível no app instalado (tela inicial).';$('upc').disabled=true;return}
@@ -5731,6 +5731,7 @@ function lifeUpdate(dt){
  const B=LIFE.bd;for(let i=0;i<B.d.length;i++){const b=B.d[i];b.a+=b.w*dt;const x=b.cx+Math.cos(b.a)*b.r,z=b.cz+Math.sin(b.a)*b.r,y=Math.max(b.y,Hs(x,z)+30)+Math.sin(T*.4+b.ph)*3;
   B.o.position.set(x,y,z);B.o.rotation.set(0,-b.a-(b.w>0?0:Math.PI)+(b.w>0?0:0),0);B.o.rotation.y=Math.atan2(-Math.cos(b.a)*Math.sign(b.w),Math.sin(b.a)*Math.sign(b.w));B.o.scale.set(1,.4+Math.abs(Math.sin(T*b.f+b.ph))*.9,1);B.o.updateMatrix();B.im.setMatrixAt(i,B.o.matrix)}
  B.im.instanceMatrix.needsUpdate=true}
+const _fm=new THREE.Matrix4(),_fr=new THREE.Frustum(),_sp=new THREE.Sphere();
 /* ---------- estado do jogo ---------- */
 let pausedG=0,sprK=0,allyN=0,enemyN=0,matchMode=0,P=null,bots=[],Z={},kills=0,ads=0,adsT=0,tf1=0,tf2=0,tfire=0,lk={x:0,y:0},gy={yaw:0,pitch:0},mouseD=0,jmp=0,brk=0,crch=0,prnF=0,freeL=0,walkT=0,playerM=null,tppDist=3,frameN=0,fpsT=0,fpsC=0,fpsS=0,fpsK=0,aliveN=39,rlLab='';
 const grens=[],GG=new THREE.SphereGeometry(.09,10,8),GM=mt({color:0x3d4a2a,roughness:.6,metalness:.3});
@@ -5773,7 +5774,7 @@ function dropStep(dt,fw,st,mag){P.lg=null;const ph=P.ph,csy=Math.cos(P.yaw),sny=
  if(ph==='fall'){const sp=(fw>.3?30:18)*am;P.cvx+=(dx*sp-P.cvx)*Math.min(1,dt*2.2);P.cvz+=(dz*sp-P.cvz)*Math.min(1,dt*2.2);P.vy+=(-52-P.vy)*Math.min(1,dt*1.1);
   if(P.alt<75)openChute(1)}
  if(ph==='chute'){P.ct+=dt;const sp=14*am*(fw>.3?1.1:1);P.cvx+=(dx*sp-P.cvx)*Math.min(1,dt*1.6);P.cvz+=(dz*sp-P.cvz)*Math.min(1,dt*1.6);P.vy+=((fw>.5?-8.8:-7)-P.vy)*Math.min(1,dt*(P.ct<1?4.5:2))}
- P.x+=(P.fvx+P.cvx)*dt;P.z+=(P.fvz+P.cvz)*dt;P.y+=P.vy*dt;const g2=Hs(P.x,P.z);P.alt=P.y-1.65-g2;
+ P.x+=(P.fvx+P.cvx)*dt;P.z+=(P.fvz+P.cvz)*dt;P.y+=P.vy*dt;{const dd=Math.hypot(P.x,P.z);if(dd>412){P.x*=412/dd;P.z*=412/dd}}const g2=Hs(P.x,P.z);P.alt=P.y-1.65-g2;
  P.mv=0;if(P.alt<=0){P.alt=0;P.y=g2+1.65;P.drop=0;P.ph=0;P.useCh=0;P.vy=0;P.land=.28;P.cvx=P.cvz=0;let q=0;while(Hs(P.x,P.z)<-.2&&q++<40){P.x*=.9;P.z*=.9}const e2=Hs(P.x,P.z);collide(P,.45,e2,e2+1.7);P.y=FLR(P.x,P.z,P.y-1.05)+1.65;feed('Você pousou!')}}
 function botAirStep(dt){for(const b of bots){if(!b.air)continue;if(b.dead){b.air=0;b.hid=0;continue}
   if(b.air===2){if(P.ph==='lobby'||!PL)continue;if(PL.t>=b.jt){const q=planePos(b.jt);b.jx=q[0];b.jz=q[1];b.air=1;b.ft=0;b.hid=0;b.x=b.jx;b.z=b.jz;b.y=PLALT}}
@@ -5967,7 +5968,8 @@ function render(dt){
  zoneM.position.set(Z.cx,270,Z.cz);zoneM.scale.set(Math.max(.01,Z.r),1,Math.max(.01,Z.r));zoneN.visible=Z.st!=='done'&&Z.tr>0&&!!playing;zoneN.position.set(Z.tx,270,Z.tz);zoneN.scale.set(Math.max(.01,Z.tr),1,Math.max(.01,Z.tr));fxUpdate(dt,c);if(playing&&state==='play'){if(frameN%6===0)envC=sndEnv();Snd.update(dt,c,P,envC)}else Snd.update(dt,c,null,null);
  if(window.__fc){c.position.set(...window.__fc[0]);c.lookAt(...window.__fc[1])}
  c.updateMatrixWorld();c.matrixWorld.extractBasis(rgt,upv,fwd);
- for(const b of bots){const d=Math.hypot(b.x-fp.x,b.z-fp.z),near=!b.dead&&!b.hid&&!b.air&&d<(b.ally?110:60)&&playing;b.g.visible=!b.hid&&d<(b.air===1?700:Math.min(380,viewD()*.45));b.tag.visible=b.hb0.visible=b.hb1.visible=near;if(near){b.tag.position.set(b.x,b.y+2.35,b.z);b.hb0.position.set(b.x,b.y+2.1,b.z);b.hb0.scale.set(1.2,.1,1);const w=Math.max(.001,1.2*b.hp/100);b.hb1.scale.set(w,.07,1);b.hb1.position.set(b.x-rgt.x*(1.2-w)/2,b.y+2.1,b.z-rgt.z*(1.2-w)/2)}}
+ c.updateMatrixWorld();_fm.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);_fr.setFromProjectionMatrix(_fm);
+ for(const b of bots){const d=Math.hypot(b.x-fp.x,b.z-fp.z),near=!b.dead&&!b.hid&&!b.air&&d<(b.ally?110:60)&&playing;b.g.visible=!b.hid&&d<(b.air===1?700:Math.min(380,viewD()*.45))&&(d<6||(_sp.center.set(b.x,b.y+1,b.z),_sp.radius=3,_fr.intersectsSphere(_sp)));b.tag.visible=b.hb0.visible=b.hb1.visible=near;if(near){b.tag.position.set(b.x,b.y+2.35,b.z);b.hb0.position.set(b.x,b.y+2.1,b.z);b.hb0.scale.set(1.2,.1,1);const w=Math.max(.001,1.2*b.hp/100);b.hb1.scale.set(w,.07,1);b.hb1.position.set(b.x-rgt.x*(1.2-w)/2,b.y+2.1,b.z-rgt.z*(1.2-w)/2)}}
  for(const cr of cars){const dd=Math.hypot(cr.x-fp.x,cr.z-fp.z);cr.g.visible=P&&(cr===P.car||dd<Math.min(250,viewD()*.3));if(cr.lodS){const f=touch&&dd>55&&!(P&&cr===P.car);if(f!==!!cr.lodF){cr.lodF=f;for(const o of cr.lodS)o.visible=!f}}}
  for(const it of gitems){const d=Math.hypot(it.x-fp.x,it.z-fp.z);it.g.visible=d<110;if(d<40){it.g.userData.m.rotation.y+=dt*.9;it.g.position.y=it.g.userData.y0+.06+Math.sin(T*2+it.x)*.03}}for(const b of lboxes)b.g.visible=Math.hypot(b.x-fp.x,b.z-fp.z)<140;
  renderer.shadowMap.needsUpdate=cfg.q>=2&&(frameN%[0,0,4,3,2][cfg.q]===0);
