@@ -823,6 +823,8 @@ function fxHoleReset(){holeN=0;holeIM.count=0}
 function fxHole(x,y,z,dx,dy,dz,gr){const nx=gr?0:-dx,ny=gr?1:-dy,nz=gr?0:-dz;holeO.position.set(x+nx*.025,y+ny*.025,z+nz*.025);holeO.up.set(0,1,0);holeO.lookAt(holeO.position.x+nx,holeO.position.y+ny,holeO.position.z+nz);holeO.rotateZ(R()*6.28);holeO.scale.setScalar(rr(.7,1.3));holeO.updateMatrix();holeIM.setMatrixAt(holeN%90,holeO.matrix);holeN++;holeIM.count=Math.min(holeN,90);holeIM.instanceMatrix.needsUpdate=true}
 function fxSpark(x,y,z,dx,dy,dz){for(let i=0;i<5;i++)psD.emit(x,y,z,-dx*rr(1,3)+rr(-1.5,1.5),-dy*rr(1,3)+rr(.3,2.2),-dz*rr(1,3)+rr(-1.5,1.5),rr(.12,.3),.06,.02,1,.75,.3,.9)}
 function fxBlood(x,y,z,dx,dy,dz){for(let i=0;i<6;i++)psD.emit(x,y,z,dx*rr(.5,2)+rr(-.9,.9),dy*rr(.3,1.4)+rr(0,1.2),dz*rr(.5,2)+rr(-.9,.9),rr(.3,.6),.1,.2,.5,.04,.04,.8)}
+
+function fxBrass(x,y,z,vx,vy,vz){psD.emit(x,y,z,vx,vy,vz,.8,.05,.04,.95,.75,.3,1)}
 /* ---------- som: tiros, passos, ambiente e veículos (sintetizados, com som 3D por proximidade) ---------- */
 cfg.vm=.8;cfg.vs=1;cfg.va=.7;
 const Snd=(()=>{
@@ -5846,7 +5848,7 @@ function shoot(){const w=WP[P.w],at=P.att[P.w],sup=at.sp||P.w===10;P.cd=w.cd;P.r
   if(hb){const head=hs>1,dm=armorHit(hb,w.d*(head?2:1)*(sup?.92:1),head);hb.hp-=dm;hb.hit=1;P.hit=.18;Snd.hitmark(head);Snd.hit(end.x,end.y,end.z,'flesh');fxBlood(end.x,end.y,end.z,dir.x,dir.y,dir.z);if(hb.hp<=0&&!hb.dead){kills++;botDie(hb,'Você eliminou '+hb.nm+(head?' (tiro na cabeça)':''))}}
   else if(best<259){const nr=end.y<Hs(end.x,end.z)+.4,mk=nr?'dirt':['concrete','wood','metal'][Math.abs((end.x*3+end.z*5)|0)%3];fxPuff(end.x,end.y,end.z,nr?[.45,.38,.28]:[.6,.6,.6]);fxHole(end.x,end.y,end.z,dir.x,dir.y,dir.z,nr);if(mk==='metal'||mk==='concrete')fxSpark(end.x,end.y,end.z,dir.x,dir.y,dir.z);Snd.hit(end.x,end.y,end.z,mk)}
   const st2=tpp?{x:P.x+fwd.x*.8+rgt.x*.3,y:P.y-.4+fwd.y*.8,z:P.z+fwd.z*.8+rgt.z*.3}:{x:org.x+fwd.x*.6+rgt.x*.15-upv.x*.12,y:org.y+fwd.y*.6+rgt.y*.15-upv.y*.12,z:org.z+fwd.z*.6+rgt.z*.15-upv.z*.12};tracer(st2,end,sup?0xb08a50:0xffe08a);if(i===0&&!sup)fxMuzzle(st2.x,st2.y,st2.z)}
- P.burst=Math.min(8,P.burst+1);P.rcx=clamp(P.rcx+rr(-.6,.6),-1,1);P.pitch+=w.kick*(ads?.55:1)*(1+P.burst*.04);P.yaw+=P.rcx*w.kick*(ads?.5:1)*.3+rr(-.002,.002);if(w.bolt)P.boltT=w.cd;setTimeout(()=>Snd.casing(P.x,P.y-1.4,P.z),260)}
+ P.burst=Math.min(8,P.burst+1);P.rcx=clamp(P.rcx+rr(-.6,.6),-1,1);P.pitch+=w.kick*(ads?.55:1)*(1+P.burst*.04);P.yaw+=P.rcx*w.kick*(ads?.5:1)*.3+rr(-.002,.002);if(w.bolt)P.boltT=w.cd;setTimeout(()=>Snd.casing(P.x,P.y-1.4,P.z),260);if(cfg.view===1&&!P.car){const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);fxBrass(P.x+cy*.22-sy*.45,P.y-.2,P.z-sy*.22-cy*.45,cy*rr(1.2,2.2)-sy*.3,rr(1,2),-sy*rr(1.2,2.2)-cy*.3)}}
 function throwGrenade(){if(!P||P.drop||P.car||P.inv.gren<=0||P.gcd>0)return;P.inv.gren--;P.gcd=1;cam.updateMatrixWorld();cam.matrixWorld.extractBasis(rgt,upv,fwd);fwd.negate();
  const m=new THREE.Mesh(GG,GM);m.castShadow=true;scene.add(m);grens.push({m,x:P.x+fwd.x*.7,y:P.y-.1+fwd.y*.7,z:P.z+fwd.z*.7,vx:fwd.x*15,vy:fwd.y*15+3.5,vz:fwd.z*15,t:2.6});feed('Granada arremessada');if(invOpen)refreshInv()}
 function explode(g){Snd.boom(g.x,g.y,g.z,0);fxExplosion(g.x,g.y,g.z);const RR=8,hit=(e,isP)=>{const ey=isP?e.y-.3:e.y+1,d=Math.hypot(e.x-g.x,ey-g.y,e.z-g.z);if(d<RR&&los(g.x,g.y+.3,g.z,e.x,ey,e.z)){const raw=130*(1-d/RR);e.hp-=armorHit(e,raw,false);return true}return false};
