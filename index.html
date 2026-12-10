@@ -887,6 +887,7 @@ const Snd=(()=>{
   click(){if(!ok())return;play(noiseBuf('click',.05,(t)=>(Math.random()*2-1)*Math.exp(-t*160)*.5),{vol:.5})},
   dry(){if(!ok())return;play(noiseBuf('dry',.08,(t)=>(Math.random()*2-1)*Math.exp(-t*120)*.45+Math.sin(6.283*1800*t)*Math.exp(-t*90)*.2),{vol:.6})},
   hitmark(head){if(!ok())return;play(noiseBuf('hm'+head,.1,(t)=>Math.sin(6.283*(head?1900:1100)*t)*Math.exp(-t*(head?25:40))*.5),{vol:.7})},
+  whiz(){if(!ok())return;play(noiseBuf('whiz',.25,(t)=>Math.sin(6.283*(2600-5200*t)*t)*Math.exp(-t*18)*.35+(Math.random()*2-1)*Math.exp(-t*30)*.2),{vol:.8,rate:R2(.9,1.15)})},
   beat(){if(!ok())return;play(noiseBuf('beat',.35,(t)=>Math.sin(6.283*52*t)*Math.exp(-t*16)*.9+(t>.14?Math.sin(6.283*46*(t-.14))*Math.exp(-(t-.14)*18)*.6:0)),{vol:.8})},
   hurt(){if(!ok())return;play(noiseBuf('hurt',.3,(t)=>{const n=Math.random()*2-1;return Math.sin(6.283*110*t)*Math.exp(-t*14)*.6+n*Math.exp(-t*40)*.25}),{vol:.9})},
   heal(k){if(!ok())return;play(noiseBuf('heal'+k,k?1.2:.7,(t)=>{const n=Math.random()*2-1;return k?(n*(Math.sin(t*90)>0?1:.2)*Math.exp(-t*2)*.25+Math.sin(6.283*1200*t)*Math.exp(-t*30)*.2):(n*Math.abs(Math.sin(t*40))*Math.exp(-t*3)*.35)}),{vol:.7})},
@@ -5643,7 +5644,7 @@ function botAI(b,dt){bInit(b);dt=Math.min(dt,.5);const wp=b.wp===undefined?1:b.w
    Snd.shot(wp,b.x,b.y+1.3,b.z,0);const mxs=b.spd>1.5?.5:0;if(t.me&&R()<.5)Snd.whiz(P.x+rr(-1.2,1.2),P.y+rr(-.5,.5),P.z+rr(-1.2,1.2));
    tracer({x:b.x,y:b.y+1.3,z:b.z},{x:t.x+rr(-.5,.5),y:ty,z:t.z+rr(-.5,.5)},0xff9a6a);
    const snp=wp===4||wp===5||wp===10;let pH=snp?Math.max(.15,.75-.004*d):Math.max(.05,.55-.012*d);pH*=.62+.55*b.sk0;if(b.spd>2)pH*=.78;const ts=t.me?(P.spd||0):(t.spd||0);if(ts>3)pH*=.78;if(t.me){if(P.prn>.5)pH*=.65;else if(P.cr>.5)pH*=.82}if(b.tAcq<1.2)pH*=.7;
-   if(R()<pH){const hd=R()<.08+.1*b.sk0;if(t.me)hurtP(BD[wp]*(hd?1.6:1),b.nm,b.x,b.z);else{t.hp-=armorHit(t,BD[wp]*(hd?1.9:1.2),hd);t.hit=1;t.alert=3;t.dmgT=2;if(t.hp<=0&&!t.dead)botDie(t,b.nm+' eliminou '+t.nm)}}
+   if(R()<pH){const hd=R()<.08+.1*b.sk0;if(t.me)hurtP(BD[wp]*(hd?1.6:1),b.nm,b.x,b.z);else{t.hp-=armorHit(t,BD[wp]*(hd?1.9:1.2),hd);t.hit=1;t.alert=3;t.dmgT=2;if(t.hp<=0&&!t.dead)botDie(t,b.nm+' eliminou '+t.nm)}}else if(t.me&&R()<.75){Snd.whiz();P.dd=Math.max(P.dd||0,.5);P.da=Math.atan2((b.x-P.x)*Math.cos(P.yaw)-(b.z-P.z)*Math.sin(P.yaw),-(b.x-P.x)*Math.sin(P.yaw)-(b.z-P.z)*Math.cos(P.yaw));P.shk=Math.max(P.shk||0,.5)}
    for(const o of bots){if(o===b||o.dead||o.team===b.team||o.tg)continue;if(Math.abs(o.x-b.x)<50&&Math.abs(o.z-b.z)<50&&R()<.5){o.mem={x:b.x,z:b.z,t:T,e:b};o.alert=1.5}}}
   /* granada contra alvo */
   if(b.gn>0&&b.gcd<=0&&d>11&&d<26&&b.sk0>.6&&R()<.1)botThrow(b,t.x,t.z,t.me?t.y-1.2:t.y)}
@@ -5913,7 +5914,7 @@ function placeCamera(c){
   _o.x=px;_o.y=py;_o.z=pz;_d.x=dx;_d.y=dy;_d.z=dz;const hit=rayWorld(_o,_d,L),dd=Math.max(.4,Math.min(L,hit-.35));cx=px+dx*dd;cz=pz+dz*dd;cy=py+dy*dd;const gh=Hs(cx,cz)+.4;if(cy<gh)cy=gh;rx=P.pitch;ry=P.yaw;tppDist=dd}
  else{cx=P.x;cy=P.y;cz=P.z;rx=P.pitch;ry=P.yaw;tppDist=0;
   if(!P.drop&&!P.car){const k=1-adsT*.75,mv=P.mv&&P.jh===0?Math.min(1,P.spd/6):0,sdv=P.vx*Math.cos(P.yaw)-P.vz*Math.sin(P.yaw);camRoll+=((-sdv*.0042+Math.sin(P.bob*.5)*.0035*mv)*k-camRoll)*Math.min(1,.2);
-   cy+=(Math.sin(P.bob*2)*.028*mv+Math.sin(T*1.4)*.0035)*k*(1-.5*P.cr);cx+=Math.cos(P.yaw)*Math.cos(P.bob)*.012*mv*k;cz-=Math.sin(P.yaw)*Math.cos(P.bob)*.012*mv*k;rx+=P.rec*.012*(1-adsT*.5)+Math.sin(P.bob*2+1)*.0022*mv*k}}
+   P.shk=Math.max(0,(P.shk||0)-.05);cy+=(Math.random()-.5)*.012*P.shk;cx+=(Math.random()-.5)*.012*P.shk;cy+=(Math.sin(P.bob*2)*.028*mv+Math.sin(T*1.4)*.0035)*k*(1-.5*P.cr);cx+=Math.cos(P.yaw)*Math.cos(P.bob)*.012*mv*k;cz-=Math.sin(P.yaw)*Math.cos(P.bob)*.012*mv*k;rx+=P.rec*.012*(1-adsT*.5)+Math.sin(P.bob*2+1)*.0022*mv*k}}
  if(P.cbl>0&&P.cbp){const f=1-P.cbl/.5,e=f*f*(3-2*f);cx=P.cbp.x+(cx-P.cbp.x)*e;cy=P.cbp.y+(cy-P.cbp.y)*e;cz=P.cbp.z+(cz-P.cbp.z)*e}
  c.position.set(cx,cy,cz);if(P.car||cfg.view===3||P.drop||P.ent||P.xit)camRoll*=.8;c.rotation.set(rx,ry,camRoll)}
 let scopeOn=0,envC=null;
