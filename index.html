@@ -180,7 +180,7 @@ body.menu .g,body.menu .bt,body.menu #jr,body.menu #jk{display:none!important}
 </div>
 <script>(function(){var t=document.getElementById('stb');if(!t)return;t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.dataset.p;t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('#stp .pg').forEach(function(g){g.style.display=g.dataset.p===p?'flex':'none'})})})();</script>
 <script>
-(function(){var V='63.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
+(function(){var V='64.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
 var reg=null,inst=window.top===window&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
 function msg(t,show){$('upm').textContent=t;$('upn').style.display=show?'block':'none';$('upb').style.display=show?'block':'none'}
 if(!inst){$('upm').textContent='Atualização automática: disponível no app instalado (tela inicial).';$('upc').disabled=true;return}
@@ -5567,10 +5567,25 @@ function armGeo(){if(ARMR.g)return ARMR.g;let mesh=null;WM.sc.arm.traverse(o=>{i
   vs.forEach((o,i)=>{p2.set(pos.subarray(o*3,o*3+3),i*3);n2.set(nor.subarray(o*3,o*3+3),i*3);u2.set(uv.subarray(o*2,o*2+2),i*2);const y=pos[o*3+1];if(y<-.35){cx+=pos[o*3];cz+=pos[o*3+2];cn++}
    const s1=ss(ARMR.YW-.05,ARMR.YW+.05,y),s2=ss(ARMR.YK-.03,ARMR.YK+.03,y),s3=ss(ARMR.YF-.03,ARMR.YF+.03,y);si.set([0,1,2,3],i*4);sw.set([1-s1,s1-s2,s2-s3,s3],i*4)});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p2,3));g.setAttribute('normal',new THREE.BufferAttribute(n2,3));g.setAttribute('uv',new THREE.BufferAttribute(u2,2));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setIndex(ind);
-  out.sides[side]={g,cx:cn?cx/cn:0,cz:cn?cz/cn:0}}
+  {const iA=g.index.array,keep=[];for(let t=0;t<iA.length;t+=3){const ya=p2[iA[t]*3+1],yb=p2[iA[t+1]*3+1],yc=p2[iA[t+2]*3+1];if(Math.min(ya,yb,yc)>=.17)continue;keep.push(iA[t],iA[t+1],iA[t+2])}g.setIndex(keep)}out.sides[side]={g,cx:cn?cx/cn:0,cz:cn?cz/cn:0}}
  return ARMR.g=out}
+
+/* mão procedural com ossos: palma + 4 dedos (3 falanges) + polegar (2) */
+let HAND_MAT=null;
+function handMat(){if(!HAND_MAT)HAND_MAT=new THREE.MeshStandardMaterial({color:0xc98f6d,roughness:.7,metalness:0});try{const c=charAp(SAVE.ch);HAND_MAT.color.setHex(SKINS[c.sk%6])}catch(e){}return HAND_MAT}
+function segMesh(len,rz,rx){const g=new THREE.CylinderGeometry(rz*.82,rz,len,8,1);g.translate(0,len/2,0);const m=new THREE.Mesh(g,handMat());m.scale.x=rx/rz;m.castShadow=false;m.frustumCulled=false;return m}
+function makeHand(sg){const H=new THREE.Group(),inner=-sg,mat=handMat();
+ const palm=new THREE.Mesh(new THREE.BoxGeometry(.05,.052,.158),mat);palm.position.set(0,.026,0);palm.frustumCulled=false;H.add(palm);
+ const wr=segMesh(.03,.062,.032);wr.rotation.x=Math.PI;wr.position.y=.004;H.add(wr);
+ const F=[],lens=[[.04,.026,.02],[.046,.03,.022],[.044,.029,.021],[.034,.022,.017]],zs=[-.057,-.019,.019,.057];
+ for(let i=0;i<4;i++){const z=zs[i]*inner*-1,chain=[];let par=H,y=.052;for(let j=0;j<3;j++){const jt=new THREE.Group();jt.position.set(0,y,j?0:z);jt.userData.rest=0;jt.add(segMesh(lens[i][j],.0165-j*.0015,.012));par.add(jt);chain.push(jt);par=jt;y=lens[i][j]}F.push(chain)}
+ const T=[],tb=new THREE.Group();tb.position.set(0,.012,inner*.07);tb.rotation.z=-inner*.75;tb.rotation.y=inner*.3;H.add(tb);let par=tb;const tl=[.035,.03];for(let j=0;j<2;j++){const jt=new THREE.Group();jt.position.set(0,j?tl[0]:0,0);jt.add(segMesh(tl[j],.0175-j*.002,.013));par.add(jt);T.push(jt);par=jt}
+ return{H,F,T,inner}}
+/* c: 0 aberta..1 punho; idx: curvatura do indicador */
+function handPose(h,c,idx){const k=[1,1,1.05,1.1];for(let i=0;i<4;i++){const cc=i===0&&idx!==undefined?idx:c,a=cc*k[i];h.F[i][0].rotation.x=-a*1.25;h.F[i][1].rotation.x=-a*1.45;h.F[i][2].rotation.x=-a*1.0}
+ h.T[0].rotation.x=-c*.55;h.T[1].rotation.x=-c*.75}
 function armMake(side){const G=armGeo(),s=G.sides[side],A=new THREE.Group(),b=[0,1,2,3].map(()=>new THREE.Bone());b[0].position.set(s.cx,-.5,s.cz);b[1].position.set(0,ARMR.YW+.5,0);b[2].position.set(0,ARMR.YK-ARMR.YW,0);b[3].position.set(0,ARMR.YF-ARMR.YK,0);b[0].add(b[1]);b[1].add(b[2]);b[2].add(b[3]);
- const m=new THREE.SkinnedMesh(s.g,G.mat);m.frustumCulled=false;m.castShadow=false;A.add(m,b[0]);A.updateMatrixWorld(true);m.bind(new THREE.Skeleton(b));A.userData.userArm=1;return{A,b,cx:s.cx,cz:s.cz,sg:side?1:-1}}
+ const m=new THREE.SkinnedMesh(s.g,G.mat);m.frustumCulled=false;m.castShadow=false;A.add(m,b[0]);A.updateMatrixWorld(true);m.bind(new THREE.Skeleton(b));A.userData.userArm=1;const sg=side?1:-1,hd=makeHand(sg);hd.H.position.set(0,.17-ARMR.YF,0);hd.H.scale.set(1.2,1.5,1.5);b[3].add(hd.H);handPose(hd,.6);return{A,b,cx:s.cx,cz:s.cz,sg,hd}}
 function armSkin(g,k){if(g.userData.arm||!WM.sc.arm)return;const c=WCFG[k]||{};for(const ch of g.children.slice())if(ch.userData.isArm||ch.userData.rig)g.remove(ch);
  const o={k,one:!!c.one,dr:1,lt:-9,arms:[]};for(const side of c.one?[1]:[1,0]){const a=armMake(side);a.A.userData.arm=1;g.add(a.A);o.arms.push(a)}g.userData.arm=o}
 let armLastK=-1;const _av=new THREE.Vector3(),_ad=new THREE.Vector3(),_aq=new THREE.Quaternion();
@@ -5580,11 +5595,11 @@ function armTick(g,dt){const o=g.userData.arm;if(armLastK!==o.k){o.dr=1;armLastK
  let pump=0;if((o.k===3||o.k===9)&&P.cd>0){const pr=1-P.cd/w.cd;pump=pr>.15&&pr<.85?Math.sin(Math.PI*(pr-.15)/.7):0}
  let bo=0;if(w.bolt&&P.boltT>0){const bp=1-P.boltT/w.cd;bo=bp<.15?0:bp<.35?(bp-.15)/.2:bp<.6?1:bp<.8?1-(bp-.6)/.2:0}
  for(const a of o.arms){const right=a.sg>0,gp=right?c.rh:c.lh;let x=gp[0]+(c.one?.05:0),y=gp[1],z=gp[2],c1=right?(c.one?1.25:.95):.8,c2=right?(c.one?1.3:1):.9;
-  if(right){x+=.04*bo;y+=.05*bo;z+=.1*bo;c1-=.35*bo}else{z+=.1*pump;const m=rs;x+=(-.03-x)*m;y+=(-.3-y)*m;z+=(.1-z)*m;c1*=1-.75*m;c2*=1-.75*m}
+  if(right){x+=.04*bo;y+=.05*bo;z+=.1*bo;c1-=.35*bo}else{y-=.045*adsT;z+=.1*pump;const m=rs;x+=(-.03-x)*m;y+=(-.3-y)*m;z+=(.1-z)*m;c1*=1-.75*m;c2*=1-.75*m}
   const ax=right?gp[0]+.12:gp[0]-.15,ay=gp[1]-.5,az=gp[2]+(right?.55:.7);
   _ad.set(x-ax,y-ay,z-az).normalize();_aq.setFromUnitVectors(_av.set(0,0,-1),_ad).multiply(ARMR.qF);a.A.quaternion.copy(_aq);a.A.scale.setScalar(ARMR.S);
   _av.set(a.cx,.15,a.cz).multiplyScalar(ARMR.S).applyQuaternion(_aq);a.A.position.set(x,y,z).sub(_av);
-  const sgn=(window.__cs||1)*(right?-1:1);a.b[1].rotation.x=sgn*.12;a.b[2].rotation.x=sgn*c1;a.b[3].rotation.x=sgn*c2}}
+  if(a.hd){const hm=handMat();let cv=right?.78:.72,ix=undefined;if(right){ix=.55+(P.rec>.2?.35:0)+(P.cd>0&&P.cd>w.cd*.5?.2:0);cv-=.2*bo}else{cv*=1-.8*rs;cv-=.15*pump}handPose(a.hd,Math.max(0,cv),ix===undefined?undefined:Math.min(1,ix))}const sgn=(window.__cs||1)*(right?-1:1);a.b[1].rotation.x=sgn*.12;a.b[2].rotation.x=sgn*c1;a.b[3].rotation.x=sgn*c2}}
 function wApply(key){for(const k in WCFG)if(WCFG[k].f===key){if(k==1&&WM.sc.fp&&!WM.sc.arm&&guns[1])continue;if(guns[k])wpnSkin(guns[k],+k,0);if(gunsT[k])wpnSkin(gunsT[k],+k,1)}
  if(key==='armor')vestAll();if(key==='arm')for(const k of[1,2,5,8,0,3,4,6,7,9,10,11])if(guns[k]&&guns[k].userData.sk)armSkin(guns[k],k);if(key==='fp')for(const k of[1,2,5,8,0,3,4,6,7,9,10,11])if(guns[k]){if(k!==1&&!guns[k].userData.sk)continue;fpSkin(guns[k],k)}if(key==='ak'&&gunsT[1])wpnSkin(gunsT[1],1,1)}
 function wLoad(i){if(i>=WFILES.length)return;const key=WFILES[i],nx=()=>setTimeout(()=>wLoad(i+1),60);
