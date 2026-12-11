@@ -180,7 +180,7 @@ body.menu .g,body.menu .bt,body.menu #jr,body.menu #jk{display:none!important}
 </div>
 <script>(function(){var t=document.getElementById('stb');if(!t)return;t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.dataset.p;t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('#stp .pg').forEach(function(g){g.style.display=g.dataset.p===p?'flex':'none'})})})();</script>
 <script>
-(function(){var V='72.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
+(function(){var V='73.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
 var reg=null,inst=window.top===window&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
 function msg(t,show){$('upm').textContent=t;$('upn').style.display=show?'block':'none';$('upb').style.display=show?'block':'none'}
 if(!inst){$('upm').textContent='Atualização automática: disponível no app instalado (tela inicial).';$('upc').disabled=true;return}
@@ -5559,7 +5559,7 @@ function makeVx(L){
 const WM={sc:{},ok:{},fpA:null,fpC:{s:.1,x:-.1,y:.125,z:.1,ry:.14,rx:0}};
 const WCFG={1:{f:'ak',ry:0,L:.9,d:.045,ads:.092,rh:[0,-.04,.02],lh:[0,0,-.29]},2:{f:'arma',ry:0,L:1,d:.04,ads:.115,az:-.03,rh:[0,-.05,.02],lh:[0,0,-.24]},5:{f:'awm',ry:0,L:1.2,d:.075,ads:.108,rh:[0,-.085,-.14],lh:[0,0,-.42]},9:{f:'mrm',rx:Math.PI/2,ry:-Math.PI/2,L:1.05,d:.04,ads:.062,rh:[0,-.075,.04],lh:[0,-.02,-.34]},10:{f:'k98s',ry:-Math.PI/2,L:1.15,d:.105,ads:.062,rh:[0,-.05,.04],lh:[0,-.02,-.3]},11:{f:'rev',ry:-Math.PI/2,L:.27,d:.075,ads:.052,bz:.03,rh:[0,-.07,-.012],lh:[-.01,-.075,-.005],one:1},8:{f:'ump',ry:Math.PI/2,L:.68,d:.07,ads:.118,rh:[0,-.07,-.01],lh:[0,-.01,-.31]},
  0:{f:'pst',ry:-Math.PI/2,L:.22,d:.03,ads:.052,bz:.03,rh:[0,-.07,-.012],lh:[-.01,-.075,-.005],one:1},
- 3:{f:'sg',ry:-Math.PI/2,L:1,d:.04,ads:.105,az:0,rh:[0,-.075,.04],lh:[0,-.02,-.34]},
+ 3:{f:'sg',ry:-Math.PI/2,L:1,d:.04,ads:.125,az:0,yo:.12,rh:[0,-.075,.04],lh:[0,-.02,-.34]},
  4:{f:'k98',ry:-Math.PI/2,L:1.1,d:.035,ads:.068,az:-.02,rh:[0,-.05,.04],lh:[0,-.02,-.3]},
  6:{f:'m14',ry:0,L:.95,d:.05,ads:.072,rh:[0,-.08,.04],lh:[0,-.03,-.36]},
  7:{f:'sks',ry:Math.PI/2,L:1,d:.045,ads:.067,rh:[0,-.06,-.01],lh:[0,-.02,-.36]},
@@ -5577,12 +5577,12 @@ function wBuild(k){const c=WCFG[k],inner=WM.sc[c.f].clone(true),hold=new THREE.G
  inner.position.set(-(bb.min.x+bb.max.x)/2,.045-(bb.max.y-c.d),(c.bz||.26)-bb.max.z);hold.userData.wp=1;hold.userData.gun=1;return hold}
 function wpnSkin(g,k,t){const c=WCFG[k];if(!c||!WM.sc[c.f]||g.userData.sk)return;g.userData.sk=1;const keep=new Set([g.userData.fl,g.userData.sup,...Object.values(g.userData.sc||{})]);
  for(const ch of g.children.slice()){if(keep.has(ch)||ch.userData.isArm)continue;if(ch.isMesh)ch.visible=false;else ch.traverse(m=>{if(m.isMesh)m.visible=false})}
- const gr=g.userData.grips;gr.rh=c.rh;gr.lh=c.lh;WP[k].ads=c.ads;WP[k].az=c.az!==undefined?c.az:(c.one||k===17||c.L<.5?0:-c.L*.22);WP[k].mz=[0,.05,(c.bz||.26)-c.L-.02];g.userData.fl.position.set(...WP[k].mz);
+ const gr=g.userData.grips;gr.rh=c.rh;gr.lh=c.lh;WP[k].ads=c.ads;WP[k].yo=c.yo||0;WP[k].az=c.az!==undefined?c.az:(c.one||k===17||c.L<.5?0:-c.L*.22);WP[k].mz=[0,.05,(c.bz||.26)-c.L-.02];g.userData.fl.position.set(...WP[k].mz);
  if(!t)for(const ch of g.children.slice())if(ch.userData.isArm)g.remove(ch);
- const hb=wBuild(k);g.add(hb);try{if(!(WP[k].bsc>=3)&&k!==0&&k!==3&&k!==4){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(hb.matrixWorld).invert(),v=new THREE.Vector3(),pts=[];let zmin=1e9,zmax=-1e9;
-  hb.traverse(m=>{if(m.isMesh&&m.geometry&&m.geometry.attributes.position){const p=m.geometry.attributes.position,st=Math.max(1,Math.floor(p.count/1500));for(let i=0;i<p.count;i+=st){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).applyMatrix4(inv);pts.push(v.x,v.y,v.z);if(v.z<zmin)zmin=v.z;if(v.z>zmax)zmax=v.z}}});
+ const hb=wBuild(k);g.add(hb);try{if(!(WP[k].bsc>=3)&&k!==0){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(hb.matrixWorld).invert(),v=new THREE.Vector3(),pts=[];let zmin=1e9,zmax=-1e9;
+  hb.traverse(m=>{if(m.isMesh&&m.visible&&m.geometry&&m.geometry.attributes.position){const p=m.geometry.attributes.position,st=Math.max(1,Math.floor(p.count/1500));for(let i=0;i<p.count;i+=st){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).applyMatrix4(inv);pts.push(v.x,v.y,v.z);if(v.z<zmin)zmin=v.z;if(v.z>zmax)zmax=v.z}}});
   const Lz=zmax-zmin;let yF=-1e9,yR=-1e9,zR=0;for(let i=0;i<pts.length;i+=3){if(Math.abs(pts[i])>.03)continue;const z=pts[i+2],y=pts[i+1],f=(z-zmin)/Lz;if(f<.14){if(y>yF)yF=y}else if(f>.55&&f<.85){if(y>yR){yR=y;zR=z}}}
-  if(yF>-1e8&&yR>-1e8){const eye=Math.max(yF,yR)+.004;WP[k].ads=eye+.012;WP[k].rz=Math.max(k===17?.58:.42,.26+zR);WP[k].az=undefined}}}catch(e){console.warn('sight',e)}
+  if(yF>-1e8&&yR>-1e8&&Math.max(yF,yR)<.3&&zR<.6){const eye=Math.max(yF,yR)+.004;WP[k].ads=eye+.012;WP[k].rz=Math.max(k===17?.58:.42,.26+zR);WP[k].az=undefined}}}catch(e){console.warn('sight',e)}
  if(!t){if(WM.sc.arm)armSkin(g,k);else if(WM.sc.fp)fpSkin(g,k);else{hand(g,...c.rh);hand(g,...c.lh);arms(g,c.rh,c.lh)}}}
 function fpSkin(g,k){k=k==null?1:k;if(!WM.sc.fp||WM.sc.arm||g.userData.fp)return;if(!WCFG[k]){const gw=new THREE.Group(),keep=new Set([g.userData.fl,g.userData.sup,...Object.values(g.userData.sc||{})]);gw.userData.gun=1;for(const ch of g.children.slice()){if(keep.has(ch)||ch.userData.isArm||ch.userData.rig)continue;gw.add(ch)}g.add(gw)}for(const ch of g.children.slice()){if(ch===g.userData.fl)continue;if(ch.userData.isArm)g.remove(ch);else if(k===1){if(ch.userData.wp)g.remove(ch);else if(ch.isMesh)ch.visible=false;else if(ch!==g.userData.sup&&!Object.values(g.userData.sc||{}).includes(ch))ch.traverse(m=>{if(m.isMesh)m.visible=false})}}
  const src=THREE.SkeletonUtils.clone(WM.sc.fp),hold=new THREE.Group(),C=WM.fpC,ak=WCFG[1].rh,rh=k===1?ak:(WCFG[k]||g.userData.grips).rh,ho=[0,0,0],off=[ho[0],rh[1]-ak[1]+ho[1],rh[2]-ak[2]+ho[2]];hold.add(src);hold.rotation.y=Math.PI;hold.scale.setScalar(C.s);hold.position.set(C.x+off[0],C.y+off[1],C.z+off[2]);hold.userData.rig=1;
@@ -6080,8 +6080,8 @@ function render(dt){
  if(playing&&state==='play'&&!P.drop&&!P.car&&cfg.view===1&&!scopeView){
   renderer.clearDepth();const w=WP[P.w],g2=guns[P.w],at=P.att[P.w];if(gunRoot.children[0]!==g2){gunRoot.clear();gunRoot.add(g2)}
   const sc=.9+.05*adsT,bob=P.mv?Math.sin(P.bob)*.006*(1-adsT*.8):0,bob2=P.mv?Math.abs(Math.cos(P.bob))*.005*(1-adsT*.8):0,rp=P.rl>0?1-P.rl/P.rlT:0,rlA=P.rl>0&&!g2.userData.fp?Math.sin(Math.PI*clamp(rp,0,1)):0;
-  gunRoot.scale.setScalar(sc);gunRoot.position.set(.2*(1-adsT)+bob-rlA*.05,-.22*(1-adsT)-(w.ads-.012+(at.sc?.035:0))*sc*adsT+bob2-rlA*.12,-.4*(1-adsT)-(w.rz!==undefined?w.rz:.47+(w.az||0))*adsT+P.rec*.04);{const dy=P.yaw-(gSw.py==null?P.yaw:gSw.py),dp=P.pitch-(gSw.pp==null?P.pitch:gSw.pp);gSw.py=P.yaw;gSw.pp=P.pitch;const k=Math.min(1,dt*9),ady=Math.max(-.08,Math.min(.08,dy)),adp=Math.max(-.08,Math.min(.08,dp));gSw.x+=((-ady*1.8)-gSw.x)*k;gSw.y+=((adp*1.4)-gSw.y)*k;const sw=1-adsT*.85,sp=(sprK||0)*(1-adsT);
-   gunRoot.position.x+=gSw.x*sw-sp*.04;gunRoot.position.y+=gSw.y*sw-sp*.05;gunRoot.rotation.set(P.rec*.06+rlA*.5+gSw.y*1.2*sw+sp*.28,gSw.x*2.2*sw-sp*.38,-rlA*.35+gSw.x*1.5*sw)}
+  gunRoot.scale.setScalar(sc);gunRoot.position.set(.2*(1-adsT)+bob-rlA*.05+(w.ax||0)*adsT,-.22*(1-adsT)-(w.ads-.012+(at.sc?.035:0))*sc*adsT+bob2-rlA*.12,-.4*(1-adsT)-(w.rz!==undefined?w.rz:.47+(w.az||0))*adsT+P.rec*.04);{const dy=P.yaw-(gSw.py==null?P.yaw:gSw.py),dp=P.pitch-(gSw.pp==null?P.pitch:gSw.pp);gSw.py=P.yaw;gSw.pp=P.pitch;const k=Math.min(1,dt*9),ady=Math.max(-.08,Math.min(.08,dy)),adp=Math.max(-.08,Math.min(.08,dp));gSw.x+=((-ady*1.8)-gSw.x)*k;gSw.y+=((adp*1.4)-gSw.y)*k;const sw=1-adsT*.85,sp=(sprK||0)*(1-adsT);
+   gunRoot.position.x+=gSw.x*sw-sp*.04;gunRoot.position.y+=gSw.y*sw-sp*.05;gunRoot.rotation.set(P.rec*.06+rlA*.5+gSw.y*1.2*sw+sp*.28,gSw.x*2.2*sw-sp*.38+(w.yo||0)*adsT,-rlA*.35+gSw.x*1.5*sw)}
   g2.userData.mag.position.y=P.rl>0?-Math.sin(Math.PI*clamp(rp*1.5,0,1))*.2:0;if(g2.userData.bolt){const bp=P.boltT>0?1-P.boltT/WP[P.w].cd:1,k2=bp<.15?0:bp<.35?(bp-.15)/.2:bp<.6?1:bp<.8?1-(bp-.6)/.2:0;g2.userData.bolt.position.z=k2*.07;g2.userData.bolt.rotation.z=-k2*.6}
   if(g2.userData.fp)fpTick(g2,dt);else if(g2.userData.arm)armTick(g2,dt);const fl=g2.userData.fl;fl.visible=P.rec>.75&&!at.sp;fl.quaternion.copy(gCam.quaternion);fl.rotation.z=R()*6;fl.scale.setScalar(rr(.8,1.3));
   renderer.render(gScene,gCam)}
