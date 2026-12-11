@@ -180,7 +180,7 @@ body.menu .g,body.menu .bt,body.menu #jr,body.menu #jk{display:none!important}
 </div>
 <script>(function(){var t=document.getElementById('stb');if(!t)return;t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.dataset.p;t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('#stp .pg').forEach(function(g){g.style.display=g.dataset.p===p?'flex':'none'})})})();</script>
 <script>
-(function(){var V='79.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
+(function(){var V='80.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
 var reg=null,inst=window.top===window&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
 function msg(t,show){$('upm').textContent=t;$('upn').style.display=show?'block':'none';$('upb').style.display=show?'block':'none'}
 if(!inst){$('upm').textContent='Atualização automática: disponível no app instalado (tela inicial).';$('upc').disabled=true;return}
@@ -6086,7 +6086,7 @@ function render(dt){
   renderer.clearDepth();const w=WP[P.w],g2=guns[P.w],at=P.att[P.w];if(gunRoot.children[0]!==g2){gunRoot.clear();gunRoot.add(g2)}
   const sc=.9+.05*adsT,bob=P.mv?Math.sin(P.bob)*.006*(1-adsT*.8):0,bob2=P.mv?Math.abs(Math.cos(P.bob))*.005*(1-adsT*.8):0,rp=P.rl>0?1-P.rl/P.rlT:0,rlA=P.rl>0&&!g2.userData.fp?Math.sin(Math.PI*clamp(rp,0,1)):0;
   gunRoot.scale.setScalar(sc);gunRoot.position.set(.145*(1-adsT)+bob-rlA*.03+(w.ax||0)*adsT,-.19*(1-adsT)-(w.ads-.012+(at.sc?.035:0))*sc*adsT+bob2-rlA*.07,-.42*(1-adsT)-(w.rz!==undefined?w.rz:.47+(w.az||0))*adsT+P.rec*.04);{const dy=P.yaw-(gSw.py==null?P.yaw:gSw.py),dp=P.pitch-(gSw.pp==null?P.pitch:gSw.pp);gSw.py=P.yaw;gSw.pp=P.pitch;const k=Math.min(1,dt*9),ady=Math.max(-.08,Math.min(.08,dy)),adp=Math.max(-.08,Math.min(.08,dp));gSw.x+=((-ady*1.8)-gSw.x)*k;gSw.y+=((adp*1.4)-gSw.y)*k;const sw=1-adsT*.85,sp=(sprK||0)*(1-adsT);
-   gunRoot.position.x+=gSw.x*sw-sp*.04;gunRoot.position.y+=gSw.y*sw-sp*.05;gunRoot.rotation.set(P.rec*.06+rlA*.16+gSw.y*1.2*sw+sp*.12,gSw.x*2.2*sw-sp*.25+(w.yo||0)*adsT,-rlA*.12+gSw.x*1.5*sw+(w.ro||0)*adsT)}
+   gunRoot.position.x+=-gSw.x*sw*.6-sp*.04;gunRoot.position.y+=-gSw.y*sw*.6-sp*.05;gunRoot.rotation.set(P.rec*.06+rlA*.16-gSw.y*1.2*sw+sp*.12,gSw.x*2.2*sw-sp*.25+(w.yo||0)*adsT,-rlA*.12+gSw.x*1.5*sw+(w.ro||0)*adsT)}
   if(window.__gv){gunRoot.position.x+=window.__gv[0];gunRoot.position.y+=window.__gv[1];gunRoot.position.z+=window.__gv[2];gunRoot.rotation.y+=window.__gv[3]||0}
   {const fa=P.fa;let gd=0;if(!window.__gn){const R2=new THREE.Group(),hd=makeHand(1);hd.H.rotation.x=-.5;hd.H.scale.set(.95,1.2,1.2);R2.add(hd.H);const gm=new THREE.Mesh(GG,GM);gm.scale.setScalar(.5);gm.position.set(0,.07,.02);R2.add(gm);R2.userData={hd,gm};R2.visible=false;gScene.add(R2);window.__gn=R2}const gn=window.__gn;
    if(fa){const p=fa.t/fa.T;let x,y,z,rx,rz2,vis=1;
