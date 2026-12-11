@@ -180,7 +180,7 @@ body.menu .g,body.menu .bt,body.menu #jr,body.menu #jk{display:none!important}
 </div>
 <script>(function(){var t=document.getElementById('stb');if(!t)return;t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.dataset.p;t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('#stp .pg').forEach(function(g){g.style.display=g.dataset.p===p?'flex':'none'})})})();</script>
 <script>
-(function(){var V='81.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
+(function(){var V='82.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
 var reg=null,inst=window.top===window&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
 function msg(t,show){$('upm').textContent=t;$('upn').style.display=show?'block':'none';$('upb').style.display=show?'block':'none'}
 if(!inst){$('upm').textContent='Atualização automática: disponível no app instalado (tela inicial).';$('upc').disabled=true;return}
@@ -5557,7 +5557,7 @@ function makeVx(L){
 }
 /* ---------- armas 3D reais (AK-47, ArmaLite, AWM, UMP) + primeira pessoa animada (AK-74M com luvas) + colete ---------- */
 const WM={sc:{},ok:{},fpA:null,fpC:{s:.1,x:-.1,y:.125,z:.1,ry:.14,rx:0}};
-const WCFG={1:{f:'ak',ry:0,L:.9,d:.045,ads:.092,rh:[0,-.04,.02],lh:[0,0,-.29]},2:{f:'arma',ry:0,L:1,d:.04,ads:.115,az:-.03,rh:[0,-.05,.02],lh:[0,0,-.24]},5:{f:'awm',ry:0,L:1.2,d:.075,ads:.108,rh:[0,-.085,-.14],lh:[0,0,-.42]},9:{f:'mrm',rx:Math.PI/2,ry:-Math.PI/2,L:1.05,d:.04,ads:.062,rh:[0,-.075,.04],lh:[0,-.02,-.34]},10:{f:'k98s',ry:-Math.PI/2,L:1.15,d:.105,ads:.062,rh:[0,-.05,.04],lh:[0,-.02,-.3]},11:{f:'rev',ry:-Math.PI/2,L:.27,d:.075,ads:.052,bz:.03,rh:[0,-.07,-.012],lh:[-.01,-.075,-.005],one:1},8:{f:'ump',ry:Math.PI/2,L:.68,d:.07,ads:.118,rh:[0,-.07,-.01],lh:[0,-.01,-.31]},
+const WCFG={1:{f:'ak',ry:0,L:.9,d:.045,ads:.092,ax:.022,rh:[0,-.04,.02],lh:[0,0,-.29]},2:{f:'arma',ry:0,L:1,d:.04,ads:.115,az:-.03,rh:[0,-.05,.02],lh:[0,0,-.24]},5:{f:'awm',ry:0,L:1.2,d:.075,ads:.108,rh:[0,-.085,-.14],lh:[0,0,-.42]},9:{f:'mrm',rx:Math.PI/2,ry:-Math.PI/2,L:1.05,d:.04,ads:.062,rh:[0,-.075,.04],lh:[0,-.02,-.34]},10:{f:'k98s',ry:-Math.PI/2,L:1.15,d:.105,ads:.062,rh:[0,-.05,.04],lh:[0,-.02,-.3]},11:{f:'rev',ry:-Math.PI/2,L:.27,d:.075,ads:.052,bz:.03,rh:[0,-.07,-.012],lh:[-.01,-.075,-.005],one:1},8:{f:'ump',ry:Math.PI/2,L:.68,d:.07,ads:.118,rh:[0,-.07,-.01],lh:[0,-.01,-.31]},
  0:{f:'pst',ry:-Math.PI/2,L:.22,d:.03,ads:.052,bz:.03,rh:[0,-.07,-.012],lh:[-.01,-.075,-.005],one:1},
  3:{f:'sg',ry:-Math.PI/2,L:1,d:.04,ads:.125,az:-.2,yo:-.05,ax:0,rh:[0,-.075,.04],lh:[0,-.02,-.34]},
  4:{f:'k98',ry:-Math.PI/2,L:1.1,d:.035,ads:.068,az:-.02,yo:-.08,lhd:.2,rh:[0,-.05,.04],lh:[0,-.02,-.3]},
