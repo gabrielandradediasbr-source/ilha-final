@@ -180,7 +180,7 @@ body.menu .g,body.menu .bt,body.menu #jr,body.menu #jk{display:none!important}
 </div>
 <script>(function(){var t=document.getElementById('stb');if(!t)return;t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.dataset.p;t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('#stp .pg').forEach(function(g){g.style.display=g.dataset.p===p?'flex':'none'})})})();</script>
 <script>
-(function(){var V='74.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
+(function(){var V='75.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
 var reg=null,inst=window.top===window&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
 function msg(t,show){$('upm').textContent=t;$('upn').style.display=show?'block':'none';$('upb').style.display=show?'block':'none'}
 if(!inst){$('upm').textContent='Atualização automática: disponível no app instalado (tela inicial).';$('upc').disabled=true;return}
@@ -5663,7 +5663,7 @@ function armTick(g,dt){const o=g.userData.arm;if(armLastK!==o.k){o.dr=1;armLastK
  let bo=0;if(w.bolt&&P.boltT>0){const bp=1-P.boltT/w.cd;bo=bp<.15?0:bp<.35?(bp-.15)/.2:bp<.6?1:bp<.8?1-(bp-.6)/.2:0}
  for(const a of o.arms){a.A.children[0].visible=adsT<.45;const right=a.sg>0,gp=right?c.rh:c.lh;let x=gp[0]+(c.one?.05:0),y=gp[1],z=gp[2],c1=right?(c.one?1.25:.95):.8,c2=right?(c.one?1.3:1):.9;
   if(right){x+=.04*bo;y+=.05*bo;z+=.1*bo;c1-=.35*bo}else{y-=(.045+(c.lhd||0))*adsT;z+=.1*pump;const m=rs;x+=(-.03-x)*m;y+=(-.3-y)*m;z+=(.1-z)*m;c1*=1-.75*m;c2*=1-.75*m}
-  const ax=right?gp[0]+.12:gp[0]-.15,ay=gp[1]-.5,az=gp[2]+(right?.55:.7);
+  const ax=right?gp[0]+.12:gp[0]-.15,ay=gp[1]-.5*(1-.6*adsT),az=gp[2]+(right?.55:.7);
   _ad.set(x-ax,y-ay,z-az).normalize();_aq.setFromUnitVectors(_av.set(0,0,-1),_ad).multiply(ARMR.qF);a.A.quaternion.copy(_aq);a.A.scale.setScalar(ARMR.S);
   _av.set(a.cx,.15,a.cz).multiplyScalar(ARMR.S).applyQuaternion(_aq);a.A.position.set(x,y,z).sub(_av);
   if(a.hd){const hm=handMat();let cv=right?.78:.72,ix=undefined;if(right){ix=.55+(P.rec>.2?.35:0)+(P.cd>0&&P.cd>w.cd*.5?.2:0);cv-=.2*bo}else{cv*=1-.8*rs;cv-=.15*pump}handPose(a.hd,Math.max(0,cv),ix===undefined?undefined:Math.min(1,ix))}const sgn=(window.__cs||1)*(right?-1:1);a.b[1].rotation.x=sgn*.12;a.b[2].rotation.x=sgn*c1;a.b[3].rotation.x=sgn*c2}}

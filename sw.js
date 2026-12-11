@@ -1,5 +1,5 @@
 /* Ilha Final - service worker. Mude VER a cada versão nova para o app avisar a atualização. */
-const VER='74.0.0';
+const VER='75.0.0';
 const CACHE = 'ilha-' + VER;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'assets/audi.bin.wasm', 'assets/dodge.bin.wasm', 'assets/mx0.glb.wasm', 'assets/mx1.glb.wasm', 'assets/mx2.glb.wasm', 'assets/mx3.glb.wasm', 'assets/mx4.glb.wasm', 'assets/mx5.glb.wasm', 'assets/v_moto_FW.glb.wasm', 'assets/v_moto_RW.glb.wasm', 'assets/v_moto_body.glb.wasm', 'assets/v_yam_FW.glb.wasm', 'assets/v_yam_RW.glb.wasm', 'assets/v_yam_body.glb.wasm', 'assets/w_ak.glb.wasm', 'assets/w_arm.glb.wasm', 'assets/w_arma.glb.wasm', 'assets/w_armor.glb.wasm', 'assets/w_awm.glb.wasm', 'assets/w_fp.glb.wasm', 'assets/w_k98.glb.wasm', 'assets/w_k98s.glb.wasm', 'assets/w_m14.glb.wasm', 'assets/w_mrm.glb.wasm', 'assets/w_pst.glb.wasm', 'assets/w_rev.glb.wasm', 'assets/w_sg.glb.wasm', 'assets/w_sks.glb.wasm', 'assets/w_ump.glb.wasm'];
 self.addEventListener('install', e => {
