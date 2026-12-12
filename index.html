@@ -157,8 +157,14 @@ body.menu .g,body.menu .bt,body.menu #jr,body.menu #jk{display:none!important}
 <div id="mn" class="scr"><h1 id="t">ILHA FINAL</h1><p id="sub">Battle royale numa ilha: cidade, vilas e fazendas. Salte do avião, ache armas, dirija e seja o último de pé.</p>
 <div class="row" style="justify-content:center;gap:10px"><span>Modo</span><div class="seg" id="smd"><button data-v="0">Solo</button><button data-v="1">Duo</button><button data-v="2">Squad</button><button data-v="3">50 vs 50</button><button data-v="4">Arena 1x1</button><button data-v="5">Arena 3x3</button><button data-v="6">Arena 5x5</button></div></div>
 <button id="b" disabled>Carregando...</button>
-<div class="mrow"><button id="mc">Personagem</button><button id="mw" style="display:none">Roupas</button><button id="ms">Ajustes</button></div>
+<div class="mrow"><button id="mc">Personagem</button><button id="mw" style="display:none">Roupas</button><button id="mf">Amigos</button><button id="ms">Ajustes</button></div>
 <p id="d">Celular: gire para o modo paisagem. Esquerda anda, direita olha. Computador: WASD, mouse, clique atira, botão direito mira, R recarrega, E coleta, Tab mochila, F carro, C agacha, Z deita, V câmera, Alt olha livre, 1 a 4 armas.</p></div>
+<div id="nwp" class="scr" style="display:none"><h3>Jogar com amigos</h3>
+<p id="nst">Até 6 jogadores. Um cria a sala e os outros entram com o código.</p>
+<div id="nhome" class="mrow"><button id="ncr">Criar sala</button><button id="njn">Entrar com código</button></div>
+<div id="njf" style="display:none;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap"><input id="ncd" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="CÓDIGO" style="width:110px;text-align:center;font:800 22px Arial;letter-spacing:4px;padding:8px;border-radius:8px;border:2px solid #fff4;background:#0008;color:#fff"><button id="ngo">Conectar</button></div>
+<div id="nrm" style="display:none;flex-direction:column;gap:8px;align-items:center;width:100%"><div style="font-size:13px">Código da sala</div><div id="ncode" style="font:800 40px Arial;letter-spacing:8px;text-shadow:0 2px 8px #000">----</div><div id="nls" style="width:100%;display:flex;flex-direction:column;gap:4px"></div><button id="nsh" style="display:none">Compartilhar código</button><button id="nstart" disabled>Iniciar partida (em breve)</button></div>
+<button id="nbk">Voltar</button></div>
 <div id="stp" class="scr" style="display:none"><h3>Ajustes</h3><div class="tabs2" id="stb"><button data-p="0" class="on">Gráficos</button><button data-p="1">Desempenho</button><button data-p="2">Controles</button><button data-p="3">Áudio</button><button data-p="4">Sobre</button></div><div class="pgs">
 <div class="pg" data-p="0"><div class="row"><span>Qualidade<small>Texturas, efeitos e sombras</small></span><div class="seg" id="sq"><button data-v="0">Mínimo</button><button data-v="1">Baixo</button><button data-v="2">Médio</button><button data-v="3">Alto</button><button data-v="4">Ultra</button></div></div>
 <div class="row"><span>Resolução<small>Auto acompanha a qualidade e reduz se o FPS cair</small></span><div class="seg" id="sr"><button data-v="0">Auto</button><button data-v="1">720p</button><button data-v="2">1080p</button></div></div>
@@ -181,7 +187,7 @@ body.menu .g,body.menu .bt,body.menu #jr,body.menu #jk{display:none!important}
 </div>
 <script>(function(){var t=document.getElementById('stb');if(!t)return;t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.dataset.p;t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('#stp .pg').forEach(function(g){g.style.display=g.dataset.p===p?'flex':'none'})})})();</script>
 <script>
-(function(){var V='88.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
+(function(){var V='89.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
 var reg=null,inst=window.top===window&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
 function msg(t,show){$('upm').textContent=t;$('upn').style.display=show?'block':'none';$('upb').style.display=show?'block':'none'}
 if(!inst){$('upm').textContent='Atualização automática: disponível no app instalado (tela inicial).';$('upc').disabled=true;return}
@@ -1244,7 +1250,7 @@ const pvD=new THREE.DirectionalLight(0xfff0e0,2.6);pvD.position.set(2,4,3);pvD.c
 let pvR=null,pvRot=2.75,menuScr='main',wTab='hr',pvDown=null;
 function pvBuild(){if(pvR){pvScene.remove(pvR.g);disposeRig(pvR)}pvR=buildChar(charAp(SAVE.ch),2);rigGun(pvR,1);pvScene.add(pvR.g)}
 function pvFrame(dt){if(!pvR)return;pvR.g.rotation.y=pvRot;animRig(pvR,dt,Object.assign({aim:.7},window.__po||{}));const a=innerWidth/innerHeight,land=a>1.3;pvCam.aspect=a;pvCam.fov=land?30:36;pvCam.updateProjectionMatrix();pvCam.position.set(land?.85:0,1.2,land?4.6:5.2);pvCam.lookAt(land?.85:0,land?.95:.35,0);if(window.__pcam){pvCam.position.set(...window.__pcam[0]);pvCam.lookAt(...window.__pcam[1])}}
-function showScr(n){menuScr=n;const m={main:'mn',set:'stp',chr:'chp',war:'wdp'};for(const k in m)$(m[k]).style.display=k===n?'flex':'none';$('ov').classList.toggle('pv',n==='chr'||n==='war');if(n==='chr'){pvBuild();buildCards()}else if(n==='war'){pvBuild();buildWar()}}
+function showScr(n){menuScr=n;const m={main:'mn',set:'stp',chr:'chp',war:'wdp',net:'nwp'};for(const k in m)$(m[k]).style.display=k===n?'flex':'none';$('ov').classList.toggle('pv',n==='chr'||n==='war');if(n==='chr'){pvBuild();buildCards()}else if(n==='war'){pvBuild();buildWar()}}
 function buildCards(){const c=$('cds');c.innerHTML='';CHARS.forEach((e,i)=>{const b=document.createElement('button');b.className='cardc'+(i===SAVE.ch?' on':'');b.innerHTML=(e.ap.g==='f'?'♀ ':'♂ ')+'<br>'+e.n;b.onclick=()=>{SAVE.ch=i;persist();pvBuild();buildCards()};c.appendChild(b)})}
 function buildWar(){const ap=charAp(SAVE.ch),tb=$('wtb');tb.innerHTML='';$('wnm').textContent='Roupas de '+CHARS[SAVE.ch].n;
  for(const[k,l]of WCAT){const b=document.createElement('button');b.textContent=l;b.className=k===wTab?'on':'';b.onclick=()=>{wTab=k;buildWar()};tb.appendChild(b)}
@@ -5837,6 +5843,52 @@ function lifeUpdate(dt){
  const B=LIFE.bd;for(let i=0;i<B.d.length;i++){const b=B.d[i];b.a+=b.w*dt;const x=b.cx+Math.cos(b.a)*b.r,z=b.cz+Math.sin(b.a)*b.r,y=Math.max(b.y,Hs(x,z)+30)+Math.sin(T*.4+b.ph)*3;
   B.o.position.set(x,y,z);B.o.rotation.set(0,-b.a-(b.w>0?0:Math.PI)+(b.w>0?0:0),0);B.o.rotation.y=Math.atan2(-Math.cos(b.a)*Math.sign(b.w),Math.sin(b.a)*Math.sign(b.w));B.o.scale.set(1,.4+Math.abs(Math.sin(T*b.f+b.ph))*.9,1);B.o.updateMatrix();B.im.setMatrixAt(i,B.o.matrix)}
  B.im.instanceMatrix.needsUpdate=true}
+/* ---------- multijogador por sala (P2P via PeerJS) ---------- */
+const NET={peer:null,host:false,code:'',conns:new Map(),roster:[],me:null,open:false,hc:null};
+const NET_MAX=6,NET_AL='ABCDEFGHJKLMNPQRSTUVWXYZ',NET_PRE='ilhafinal-';
+function netName(){if(!SAVE.nm){SAVE.nm='Jogador'+(10+Math.floor(Math.random()*90));try{persist()}catch(e){}}return SAVE.nm}
+function netSay(t){$('nst').textContent=t}
+function netLoadLib(){return new Promise((ok,no)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';s.onload=()=>window.Peer?ok():no(new Error('lib'));s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)})}
+function netView(mode){$('nhome').style.display=mode==='home'?'flex':'none';$('njf').style.display=mode==='join'?'flex':'none';$('nrm').style.display=mode==='room'?'flex':'none'}
+function netClose(){try{for(const c of NET.conns.values())c.close()}catch(e){}NET.conns.clear();try{if(NET.peer)NET.peer.destroy()}catch(e){}NET.peer=null;NET.host=false;NET.code='';NET.roster=[];NET.hc=null;NET.open=false}
+function netDrawRoster(){const l=$('nls');l.innerHTML='';NET.roster.forEach((p,i)=>{const d=document.createElement('div');d.style.cssText='display:flex;justify-content:space-between;background:#0007;border-radius:8px;padding:6px 10px;font-size:14px';d.innerHTML='<span></span><span style="opacity:.7"></span>';d.firstChild.textContent=p.n+(p.id===(NET.me&&NET.me.id)?' (você)':'');d.lastChild.textContent=i===0?'anfitrião':'conectado';l.appendChild(d)});
+ $('nstart').textContent=NET.host?'Iniciar partida (em breve)':'Aguardando o anfitrião ('+NET.roster.length+'/'+NET_MAX+')'}
+function netBroadcast(m){for(const c of NET.conns.values())if(c.open)try{c.send(m)}catch(e){}}
+function netPushRoster(){netBroadcast({t:'roster',list:NET.roster});netDrawRoster()}
+function netHostConn(c){
+ c.on('open',()=>{});
+ c.on('data',m=>{if(!m||typeof m!=='object')return;
+  if(m.t==='hi'){if(NET.roster.length>=NET_MAX){try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),300);return}
+   const n=String(m.n||'Jogador').slice(0,14);c.__id=c.peer;NET.conns.set(c.peer,c);NET.roster.push({id:c.peer,n});netPushRoster()}});
+ const gone=()=>{if(NET.conns.get(c.peer)===c){NET.conns.delete(c.peer);NET.roster=NET.roster.filter(p=>p.id!==c.peer);netPushRoster()}};
+ c.on('close',gone);c.on('error',gone)}
+async function netCreate(attempt){
+ netSay('Conectando ao serviço de salas...');
+ try{await netLoadLib()}catch(e){netSay('Sem acesso ao serviço de salas. Verifique a internet.');return}
+ let code='';for(let i=0;i<4;i++)code+=NET_AL[Math.floor(Math.random()*NET_AL.length)];
+ const peer=new Peer(NET_PRE+code,Object.assign({debug:0},window.__peerOpts));NET.peer=peer;NET.host=true;NET.code=code;
+ peer.on('open',id=>{NET.me={id,n:netName()};NET.roster=[NET.me];NET.open=true;$('ncode').textContent=code;netView('room');netSay('Sala criada. Passe o código para seus amigos.');$('nsh').style.display=navigator.share?'':'none';netDrawRoster()});
+ peer.on('connection',netHostConn);
+ peer.on('error',e=>{if(e.type==='unavailable-id'&&(attempt||0)<5){try{peer.destroy()}catch(x){}NET.peer=null;netCreate((attempt||0)+1)}else{netSay('Não foi possível criar a sala ('+(e.type||'erro')+').');netClose();netView('home')}});
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
+async function netJoin(){
+ const code=$('ncd').value.trim().toUpperCase();if(code.length!==4){netSay('Digite o código de 4 letras.');return}
+ netSay('Conectando...');try{await netLoadLib()}catch(e){netSay('Sem acesso ao serviço de salas. Verifique a internet.');return}
+ const peer=new Peer(Object.assign({debug:0},window.__peerOpts));NET.peer=peer;NET.host=false;NET.code=code;let done=0;
+ const fail=t=>{if(done)return;done=1;netSay(t);netClose();netView('join')};
+ const to=setTimeout(()=>fail('Sala não encontrada ou sem resposta. Confira o código.'),12000);
+ peer.on('open',id=>{NET.me={id,n:netName()};const c=peer.connect(NET_PRE+code,{reliable:true});NET.hc=c;
+  c.on('open',()=>{c.send({t:'hi',n:NET.me.n})});
+  c.on('data',m=>{if(!m||typeof m!=='object')return;if(m.t==='roster'){clearTimeout(to);done=1;NET.open=true;NET.roster=m.list;$('ncode').textContent=code;netView('room');netSay('Você entrou na sala.');$('nsh').style.display='none';netDrawRoster()}else if(m.t==='full')fail('A sala está cheia (6/6).')});
+  c.on('close',()=>{if(NET.open){netClose();netView('home');netSay('A sala foi encerrada pelo anfitrião.')}});
+  c.on('error',()=>fail('Falha ao conectar na sala.'))});
+ peer.on('error',e=>fail(e.type==='peer-unavailable'?'Sala não encontrada. Confira o código.':'Erro de conexão ('+(e.type||'?')+').'))}
+$('mf').onclick=()=>{showScr('net');netView('home');netSay('Até 6 jogadores. Um cria a sala e os outros entram com o código.')};
+$('ncr').onclick=()=>netCreate(0);
+$('njn').onclick=()=>{netView('join');netSay('Digite o código que o anfitrião passou.');$('ncd').focus()};
+$('ngo').onclick=netJoin;$('ncd').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')};$('ncd').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')netJoin()};$('ncd').onkeyup=e=>e.stopPropagation();
+$('nsh').onclick=()=>{try{navigator.share({title:'Ilha Final',text:'Entre na minha sala do Ilha Final: código '+NET.code+' — '+location.href.split('#')[0]})}catch(e){}};
+$('nbk').onclick=()=>{netClose();showScr('main')};
 const _fm=new THREE.Matrix4(),_fr=new THREE.Frustum(),_sp=new THREE.Sphere();
 /* ---------- estado do jogo ---------- */
 let pausedG=0,sprK=0,allyN=0,enemyN=0,matchMode=0,P=null,bots=[],Z={},kills=0,ads=0,adsT=0,tf1=0,tf2=0,tfire=0,lk={x:0,y:0},gy={yaw:0,pitch:0},mouseD=0,jmp=0,brk=0,crch=0,prnF=0,freeL=0,walkT=0,playerM=null,tppDist=3,frameN=0,fpsT=0,fpsC=0,fpsS=0,fpsK=0,aliveN=39,rlLab='';
