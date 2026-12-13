@@ -191,7 +191,7 @@ body.menu .g,body.menu .bt,body.menu #jr,body.menu #jk{display:none!important}
 </div>
 <script>(function(){var t=document.getElementById('stb');if(!t)return;t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.dataset.p;t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('#stp .pg').forEach(function(g){g.style.display=g.dataset.p===p?'flex':'none'})})})();</script>
 <script>
-(function(){var V='95.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
+(function(){var V='96.0',$=function(i){return document.getElementById(i)};window.APP_VERSION=V;$('ver').textContent=V;
 var reg=null,inst=window.top===window&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol);
 function msg(t,show){$('upm').textContent=t;$('upn').style.display=show?'block':'none';$('upb').style.display=show?'block':'none'}
 if(!inst){$('upm').textContent='Atualização automática: disponível no app instalado (tela inicial).';$('upc').disabled=true;return}
@@ -5633,7 +5633,7 @@ let fpT=0;function fpTick(g,dt){const f=g.userData.fp,A=f.A;fpT+=dt;if(fpT-f.lt>
  if(P.rec>f.lr+.25){f.sh=.14;A.Shot.reset().play();if(f.cur!=='Shot'){A[f.cur].fadeOut(.04);f.cur='Shot'}}f.lr=P.rec;f.sh=Math.max(0,f.sh-dt);f.dr=Math.max(0,f.dr-dt);
  const want=P.rl>0?'Reload_Fast':f.sh>0?'Shot':f.dr>0?'Draw':(P.mv&&adsT<.5?'Walk':'Idle');
  if(want!==f.cur){const n=A[want];if(want!=='Shot'){n.reset();n.fadeIn(.12).play();if(want==='Reload_Fast')n.setEffectiveTimeScale(n.getClip().duration/Math.max(.5,P.rlT))}A[f.cur].fadeOut(.12);f.cur=want}
- f.mx.update(dt);if(f.hl){f.hl.scale.setScalar(1e-4);f.hl.updateMatrixWorld(true)}f.hold.position.set(WM.fpC.x+f.off[0],WM.fpC.y+f.off[1],WM.fpC.z+f.off[2]);if(f.gh){g.updateMatrixWorld(true);const iG=new THREE.Matrix4().copy(g.matrixWorld).invert();f.gh.matrix.copy(iG).multiply(f.gb.matrixWorld).multiply(f.rel);f.gh.matrixWorldNeedsUpdate=true}f.hold.rotation.set(WM.fpC.rx,Math.PI+WM.fpC.ry,0);f.hold.scale.setScalar(WM.fpC.s);if(f.ik)fpIK(g,f,dt)}
+ f.mx.update(dt);if(f.hl){f.hl.scale.setScalar(1e-4);f.hl.updateMatrixWorld(true)}f.hold.position.set(WM.fpC.x+f.off[0],WM.fpC.y+f.off[1],WM.fpC.z+f.off[2]);if(f.gh){g.updateMatrixWorld(true);const iG=new THREE.Matrix4().copy(g.matrixWorld).invert();f.gh.matrix.copy(iG).multiply(f.gb.matrixWorld).multiply(f.rel);f.gh.matrixWorldNeedsUpdate=true}f.hold.rotation.set(WM.fpC.rx,Math.PI+(g.userData.wk===1?WM.fpC.ry*(.35+.65*adsT):WM.fpC.ry),0);f.hold.scale.setScalar(WM.fpC.s);if(f.ik)fpIK(g,f,dt)}
 const _V=THREE.Vector3,_Q=THREE.Quaternion,_wp=b=>new _V().setFromMatrixPosition(b.matrixWorld);
 function _aim(b,c,dir){b.updateMatrixWorld(true);const cur=_wp(c).sub(_wp(b)).normalize(),dq=new _Q().setFromUnitVectors(cur,dir),bq=b.getWorldQuaternion(new _Q()),pq=b.parent.getWorldQuaternion(new _Q());b.quaternion.copy(pq.invert().multiply(dq.multiply(bq)));b.updateMatrixWorld(true)}
 function fpIK(g,f,dt){const I=f.ik,want=(f.cur==='Reload_Fast'||f.cur==='Draw')?0:1;I.w+=(want-I.w)*Math.min(1,dt*9);if(I.w<.02)return;f.hold.updateMatrixWorld(true);g.updateMatrixWorld(true);
@@ -6275,7 +6275,7 @@ function render(dt){
     gn.visible=true;gn.position.set(x,y,z);gn.rotation.set(rx,0,rz2||0)}else gn.visible=false;
    if(gd){gunRoot.position.y-=.42*gd;gunRoot.rotation.x-=.5*gd}}
   g2.userData.mag.position.y=P.rl>0?-Math.sin(Math.PI*clamp(rp*1.5,0,1))*.2:0;if(g2.userData.bolt){const bp=P.boltT>0?1-P.boltT/WP[P.w].cd:1,k2=bp<.15?0:bp<.35?(bp-.15)/.2:bp<.6?1:bp<.8?1-(bp-.6)/.2:0;g2.userData.bolt.position.z=k2*.07;g2.userData.bolt.rotation.z=-k2*.6}
-  if(g2.userData.fp)fpTick(g2,dt);else if(g2.userData.arm)armTick(g2,dt);const fl=g2.userData.fl;fl.visible=P.rec>.75&&!at.sp;fl.quaternion.copy(gCam.quaternion);fl.rotation.z=R()*6;fl.scale.setScalar(rr(.8,1.3));
+  if(g2.userData.fp)fpTick(g2,dt);else if(g2.userData.arm)armTick(g2,dt);const fl=g2.userData.fl;fl.visible=P.rec>.75&&!at.sp;fl.quaternion.copy(gCam.quaternion);fl.rotation.z=R()*6;fl.scale.setScalar(rr(.4,.65)*(1-adsT*.4));
   renderer.render(gScene,gCam)}
  if(usePost){renderer.setRenderTarget(null);renderer.clear();renderer.render(quadScene,quadCam)}}
 const cpx=$('cp').getContext('2d');
